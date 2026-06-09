@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aura Consultoria Empresarial — Sistema de Gestão Financeira</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0F1219;--bg2:#161B27;--bg3:#1E2535;--bg4:#252D40;
+  --blue:#2B7FD4;--blue2:#5BB8F5;--blue3:#1A5FA0;
+  --silver:#B0BEC5;--white:#FFFFFF;--text:#E8EDF5;--textsub:#8A9BBE;
+  --green:#1DB87A;--red:#E05252;--amber:#D4A017;
+  --border:#2A3450;--border2:#364060;
+}
+html,body{background:var(--bg);color:var(--text);font-family:Arial,sans-serif;min-height:100vh}
+.header{background:linear-gradient(135deg,#0D1420 0%,#162040 100%);border-bottom:1px solid var(--border2);padding:16px 24px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+.logo-area{display:flex;align-items:center;gap:14px}
+.logo-text-main{font-size:22px;font-weight:700;letter-spacing:3px;background:linear-gradient(135deg,#5BB8F5,#2B7FD4);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.logo-text-sub{font-size:10px;letter-spacing:2px;color:var(--silver);text-transform:uppercase;margin-top:1px}
+.tab-bar{display:flex;gap:2px;background:var(--bg2);padding:0 24px;border-bottom:1px solid var(--border);flex-wrap:wrap;position:sticky;top:73px;z-index:99}
+.tab{padding:11px 14px;font-size:12px;cursor:pointer;border:none;background:none;color:var(--textsub);border-bottom:2px solid transparent;transition:all 0.15s;letter-spacing:0.3px}
+.tab.active{color:var(--blue2);border-bottom-color:var(--blue);font-weight:600}
+.tab:hover:not(.active){color:var(--text)}
+.screen{display:none;padding:24px;max-width:1100px;margin:0 auto}.screen.active{display:block}
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:1rem 1.25rem;margin-bottom:1rem}
+.card-blue{background:linear-gradient(135deg,#162040,#0D1A35);border:1px solid var(--blue3)}
+.mc{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:1rem}
+.mc-label{font-size:11px;color:var(--textsub);margin-bottom:5px;text-transform:uppercase;letter-spacing:0.5px}
+.mc-value{font-size:20px;font-weight:700}
+.mc-value.green{color:var(--green)}.mc-value.red{color:var(--red)}.mc-value.amber{color:var(--amber)}.mc-value.blue{color:var(--blue2)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:1rem}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:1rem}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:1rem}
+label{font-size:12px;color:var(--textsub);display:block;margin-bottom:5px;letter-spacing:0.3px;text-transform:uppercase}
+input,select,textarea{width:100%;font-size:13px;background:var(--bg3);border:1px solid var(--border2);border-radius:6px;color:var(--text);padding:8px 10px}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 2px rgba(43,127,212,0.2)}
+select option{background:var(--bg3)}
+textarea{resize:vertical}
+.btn-p{background:linear-gradient(135deg,var(--blue),var(--blue3));color:#fff;border:none;border-radius:7px;padding:9px 20px;font-size:13px;cursor:pointer;font-weight:600;transition:opacity 0.15s;display:inline-flex;align-items:center;gap:6px}
+.btn-p:hover{opacity:0.9}
+.btn-s{background:transparent;color:var(--blue2);border:1px solid var(--blue3);border-radius:7px;padding:8px 18px;font-size:12px;cursor:pointer;transition:all 0.15s;display:inline-flex;align-items:center;gap:6px}
+.btn-s:hover{background:var(--bg3)}
+.btn-d{background:transparent;color:var(--red);border:1px solid rgba(224,82,82,0.4);border-radius:6px;padding:3px 9px;font-size:11px;cursor:pointer}
+.btn-pdf{background:linear-gradient(135deg,var(--blue),#1A5FA0);color:#fff;border:none;border-radius:7px;padding:10px 22px;font-size:13px;cursor:pointer;font-weight:600;display:inline-flex;align-items:center;gap:7px}
+.st{font-size:14px;font-weight:600;color:var(--text);margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.st::before{content:'';width:3px;height:16px;background:linear-gradient(var(--blue2),var(--blue));border-radius:2px;display:inline-block}
+.badge{display:inline-block;font-size:11px;padding:2px 8px;border-radius:20px;font-weight:600}
+.bg{background:rgba(29,184,122,0.15);color:#4DD9A0}
+.br{background:rgba(224,82,82,0.15);color:#F08080}
+.ba{background:rgba(212,160,23,0.15);color:#E8C060}
+.bx{background:var(--bg4);color:var(--textsub)}
+.bb{background:rgba(43,127,212,0.15);color:var(--blue2)}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{text-align:left;font-size:11px;font-weight:600;color:var(--textsub);padding:8px 10px;border-bottom:1px solid var(--border);text-transform:uppercase;letter-spacing:0.3px;background:var(--bg3)}
+td{padding:8px 10px;border-bottom:1px solid var(--border);color:var(--text)}
+tr:hover td{background:rgba(43,127,212,0.05)}
+.dre-row{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border);font-size:13px}
+.dre-row.total{font-weight:700;border-top:1px solid var(--border2);border-bottom:none;margin-top:6px;padding-top:12px;font-size:15px}
+.dre-row.sub{font-weight:600;color:var(--textsub);font-size:12px;text-transform:uppercase;letter-spacing:0.5px;margin-top:8px}
+.pb{height:5px;background:var(--bg4);border-radius:3px;margin-top:4px;overflow:hidden}
+.pf{height:100%;border-radius:3px}
+.alert-box{border-radius:8px;padding:10px 14px;font-size:12px;margin-bottom:8px;display:flex;gap:9px;align-items:flex-start;border-left:3px solid}
+.ad{background:rgba(224,82,82,0.1);color:#F08080;border-color:var(--red)}
+.aw{background:rgba(212,160,23,0.1);color:#E8C060;border-color:var(--amber)}
+.as{background:rgba(29,184,122,0.1);color:#4DD9A0;border-color:var(--green)}
+.filter-bar{display:flex;gap:10px;margin-bottom:1rem;flex-wrap:wrap;align-items:center;background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:12px 14px}
+.filter-bar label{display:inline;margin:0;font-size:12px;text-transform:none;color:var(--textsub)}
+.filter-bar select{width:auto}
+@media(max-width:700px){.g3,.g4{grid-template-columns:1fr 1fr}.g2{grid-template-columns:1fr}.tab{padding:9px 10px;font-size:11px}}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo-area">
+    <svg width="44" height="44" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="22" cy="8" r="5" fill="url(#g1)"/>
+      <path d="M14 38 Q12 24 18 16 Q20 13 22 13 Q24 13 26 16 Q32 24 30 38" stroke="url(#g2)" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <path d="M10 38 Q8 26 14 18 Q16 15 18 15" stroke="url(#g3)" stroke-width="2.5" fill="none" stroke-linecap="round" opacity="0.7"/>
+      <path d="M34 38 Q36 26 30 18 Q28 15 26 15" stroke="url(#g3)" stroke-width="2.5" fill="none" stroke-linecap="round" opacity="0.7"/>
+      <defs>
+        <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#5BB8F5"/><stop offset="1" stop-color="#2B7FD4"/></linearGradient>
+        <linearGradient id="g2" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#5BB8F5"/><stop offset="1" stop-color="#1A5FA0"/></linearGradient>
+        <linearGradient id="g3" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#B0BEC5"/><stop offset="1" stop-color="#5B7A99"/></linearGradient>
+      </defs>
+    </svg>
+    <div>
+      <div class="logo-text-main">AURA</div>
+      <div class="logo-text-sub">Consultoria Empresarial</div>
+    </div>
+  </div>
+  <div style="display:flex;align-items:center;gap:10px">
+    <button class="btn-s" onclick="exportarDados()" title="Backup completo dos dados"><i class="ti ti-database-export"></i> Backup</button> <button class="btn-s" onclick="document.getElementById('importInput').click()" title="Importar dados de outro PC"><i class="ti ti-database-import"></i> Importar</button> <input type="file" id="importInput" accept=".json" style="display:none" onchange="importarDados(event)"> <button class="btn-s" onclick="exportarExcel()"><i class="ti ti-download"></i> Excel</button>
+    <div style="text-align:right;font-size:11px;color:var(--textsub)">
+      <div style="color:var(--blue2);font-weight:600;font-size:12px">Sistema de Gestão</div>
+      <div>v3.0</div>
+    </div>
+  </div>
+</div>
+
+<div class="tab-bar">
+  <button class="tab active" onclick="showTab('clientes',this)"><i class="ti ti-users"></i> Clientes</button>
+  <button class="tab" onclick="showTab('lancamentos',this)"><i class="ti ti-plus"></i> Lançamentos</button>
+  <button class="tab" onclick="showTab('dre',this)"><i class="ti ti-chart-bar"></i> DRE</button>
+  <button class="tab" onclick="showTab('fluxo',this)"><i class="ti ti-calendar"></i> Fluxo de Caixa</button>
+  <button class="tab" onclick="showTab('metas',this)"><i class="ti ti-target"></i> Metas</button>
+  <button class="tab" onclick="showTab('pe',this)"><i class="ti ti-chart-line"></i> Ponto de Equilíbrio</button>
+  <button class="tab" onclick="showTab('gargalos',this)"><i class="ti ti-alert-triangle"></i> Gargalos</button>
+  <button class="tab" onclick="showTab('relatorio',this)"><i class="ti ti-file-text"></i> Relatório PDF</button>
+</div>
+
+<!-- CLIENTES -->
+<div id="screen-clientes" class="screen active">
+  <div class="card card-blue">
+    <div class="st">Cadastrar novo cliente</div>
+    <div class="g3">
+      <div><label>Nome do negócio</label><input id="c-nome" type="text" placeholder="Ex: Salão da Maria"></div>
+      <div><label>Segmento</label>
+        <select id="c-seg">
+          <option value="">Selecione...</option>
+          <option>Salão / Estética</option><option>Comércio / Loja</option><option>Restaurante / Food</option>
+          <option>Serviços</option><option>Saúde / Clínica</option><option>Outro</option>
+        </select>
+      </div>
+      <div><label>Cidade</label><input id="c-cidade" type="text" placeholder="Ex: Presidente Prudente"></div>
+    </div>
+    <button class="btn-p" onclick="addCliente()"><i class="ti ti-plus"></i> Cadastrar cliente</button>
+  </div>
+  <div class="card">
+    <div class="st">Clientes cadastrados</div>
+    <div id="lista-clientes"><div style="color:var(--textsub);font-size:13px;text-align:center;padding:2rem 0">Nenhum cliente ainda. Cadastre o primeiro acima.</div></div>
+  </div>
+</div>
+
+<!-- LANÇAMENTOS -->
+<div id="screen-lancamentos" class="screen">
+  <div class="card card-blue">
+    <div class="st">Novo lançamento</div>
+    <div class="g2">
+      <div><label>Cliente</label><select id="l-cliente"><option value="">Selecione...</option></select></div>
+      <div><label>Tipo</label><select id="l-tipo"><option value="entrada">Entrada (receita)</option><option value="saida">Saída (despesa)</option></select></div>
+    </div>
+    <div class="g3">
+      <div><label>Categoria</label><select id="l-cat"></select></div>
+      <div><label>Valor (R$)</label><input id="l-valor" type="number" placeholder="0,00" min="0" step="0.01"></div>
+      <div><label>Data</label><input id="l-data" type="date"></div>
+    </div>
+    <div style="margin-bottom:14px"><label>Descrição</label><input id="l-desc" type="text" placeholder="Descrição opcional..."></div>
+    <button class="btn-p" onclick="addLancamento()"><i class="ti ti-check"></i> Registrar lançamento</button>
+  </div>
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+      <div class="st" style="margin:0">Histórico de lançamentos</div>
+      <select id="filtro-lanc" style="width:auto;font-size:12px" onchange="renderLancamentos()"><option value="">Todos os clientes</option></select>
+    </div>
+    <div id="tabela-lancamentos"><div style="color:var(--textsub);font-size:13px;text-align:center;padding:2rem 0">Nenhum lançamento ainda.</div></div>
+  </div>
+</div>
+
+<!-- DRE -->
+<div id="screen-dre" class="screen">
+  <div class="filter-bar">
+    <label>Cliente:</label><select id="dre-c" style="width:auto" onchange="renderDRE()"><option value="">Todos</option></select>
+    <label>Mês:</label>
+    <select id="dre-m" style="width:auto" onchange="renderDRE()">
+      <option value="">Todos</option>
+      <option value="01">Jan</option><option value="02">Fev</option><option value="03">Mar</option>
+      <option value="04">Abr</option><option value="05">Mai</option><option value="06">Jun</option>
+      <option value="07">Jul</option><option value="08">Ago</option><option value="09">Set</option>
+      <option value="10">Out</option><option value="11">Nov</option><option value="12">Dez</option>
+    </select>
+    <label>Ano:</label>
+    <select id="dre-a" style="width:auto" onchange="renderDRE()"><option value="2025">2025</option><option value="2026" selected>2026</option></select>
+  </div>
+  <div id="dre-metricas" class="g4"></div>
+  <div class="card" id="dre-corpo"></div>
+  <div class="card" style="margin-top:1rem">
+    <div class="st">Despesas por categoria</div>
+    <div style="position:relative;width:100%;height:260px"><canvas id="chartDRE"></canvas></div>
+  </div>
+</div>
+
+<!-- FLUXO -->
+<div id="screen-fluxo" class="screen">
+  <div class="filter-bar">
+    <label>Cliente:</label><select id="fluxo-c" style="width:auto" onchange="renderFluxo()"><option value="">Todos</option></select>
+    <label>Ano:</label><select id="fluxo-a" style="width:auto" onchange="renderFluxo()"><option value="2025">2025</option><option value="2026" selected>2026</option></select>
+  </div>
+  <div style="position:relative;width:100%;height:300px;margin-bottom:1rem"><canvas id="chartFluxo"></canvas></div>
+  <div class="card"><div class="st">Resumo mensal</div><div id="fluxo-tabela"></div></div>
+</div>
+
+<!-- METAS -->
+<div id="screen-metas" class="screen">
+  <div class="card card-blue">
+    <div class="st">Definir metas mensais</div>
+    <div class="g3">
+      <div><label>Cliente</label><select id="meta-c"><option value="">Selecione...</option></select></div>
+      <div><label>Mês/Ano</label><input id="meta-mes" type="month" value="2026-06"></div>
+      <div><label>Meta de receita (R$)</label><input id="meta-val" type="number" placeholder="Ex: 15000" min="0" step="100"></div>
+    </div>
+    <button class="btn-p" onclick="addMeta()"><i class="ti ti-check"></i> Salvar meta</button>
+  </div>
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+      <div class="st" style="margin:0">Acompanhamento de metas</div>
+      <select id="meta-filtro-c" style="width:auto;font-size:12px" onchange="renderMetas()"><option value="">Todos</option></select>
+    </div>
+    <div id="metas-lista"><div style="color:var(--textsub);font-size:13px;text-align:center;padding:2rem 0">Nenhuma meta cadastrada.</div></div>
+  </div>
+  <div class="card"><div class="st">Progresso visual</div><div style="position:relative;width:100%;height:260px"><canvas id="chartMeta"></canvas></div></div>
+</div>
+
+<!-- PONTO DE EQUILÍBRIO -->
+<div id="screen-pe" class="screen">
+  <div class="card card-blue">
+    <div class="st">Calculadora de ponto de equilíbrio</div>
+    <div class="g2">
+      <div><label>Cliente (preenche automático)</label><select id="pe-c" onchange="peAutoFill()"><option value="">Manual</option></select></div>
+      <div><label>Receita média mensal (R$)</label><input id="pe-receita" type="number" placeholder="Ex: 20000" oninput="calcPE()"></div>
+    </div>
+    <div class="g3">
+      <div><label>Custos fixos/mês (R$)</label><input id="pe-fixo" type="number" placeholder="Aluguel, salários..." oninput="calcPE()"></div>
+      <div><label>Custo variável (% da receita)</label><input id="pe-varper" type="number" placeholder="Ex: 40" oninput="calcPE()"></div>
+      <div><label>Margem alvo (%)</label><input id="pe-margem" type="number" placeholder="Ex: 20" oninput="calcPE()"></div>
+    </div>
+    <div id="pe-resultado"></div>
+  </div>
+  <div class="card"><div class="st">Simulação gráfica</div><div style="position:relative;width:100%;height:280px"><canvas id="chartPE"></canvas></div></div>
+</div>
+
+<!-- GARGALOS -->
+<div id="screen-gargalos" class="screen">
+  <div class="filter-bar">
+    <label>Cliente:</label><select id="garg-c" style="width:auto" onchange="renderGargalos()"><option value="">Todos</option></select>
+  </div>
+  <div id="alertas-gargalo" style="margin-bottom:1rem"></div>
+  <div class="g2">
+    <div class="card"><div class="st">Top despesas</div><div id="garg-despesas"></div></div>
+    <div class="card"><div class="st">Saúde financeira</div><div id="garg-saude"></div></div>
+  </div>
+  <div class="card"><div class="st">Distribuição de despesas</div><div style="position:relative;width:100%;height:260px"><canvas id="chartGarg"></canvas></div></div>
+</div>
+
+<!-- RELATÓRIO PDF -->
+<div id="screen-relatorio" class="screen">
+  <div class="card card-blue">
+    <div class="st">Gerar relatório completo</div>
+    <div style="font-size:12px;color:var(--textsub);margin-bottom:16px;line-height:1.8">
+      O PDF incluirá: resumo financeiro, metas, DRE completa, fluxo de caixa, ponto de equilíbrio, gargalos, lançamentos detalhados e recomendações — com identidade visual da Aura.
+    </div>
+    <div class="g3">
+      <div><label>Cliente</label><select id="rel-c"><option value="">Selecione...</option></select></div>
+      <div><label>Mês</label>
+        <select id="rel-m">
+          <option value="">Todos os meses</option>
+          <option value="01">Janeiro</option><option value="02">Fevereiro</option><option value="03">Março</option>
+          <option value="04">Abril</option><option value="05">Maio</option><option value="06">Junho</option>
+          <option value="07">Julho</option><option value="08">Agosto</option><option value="09">Setembro</option>
+          <option value="10">Outubro</option><option value="11">Novembro</option><option value="12">Dezembro</option>
+        </select>
+      </div>
+      <div><label>Ano</label><select id="rel-a"><option value="2025">2025</option><option value="2026" selected>2026</option></select></div>
+    </div>
+    <div class="g3">
+      <div><label>Custos fixos/mês (R$)</label><input id="rel-fixo" type="number" placeholder="Ex: 3000"></div>
+      <div><label>Custo variável (% receita)</label><input id="rel-varper" type="number" placeholder="Ex: 35"></div>
+      <div><label>Margem alvo (%)</label><input id="rel-margem" type="number" placeholder="Ex: 20"></div>
+    </div>
+    <div style="margin-bottom:16px"><label>Observações do consultor</label>
+      <textarea id="rel-obs" rows="3" placeholder="Anotações e recomendações personalizadas..."></textarea>
+    </div>
+    <button class="btn-pdf" onclick="gerarPDF()"><i class="ti ti-file-text"></i> Gerar relatório PDF completo</button>
+  </div>
+  <div id="preview-relatorio" style="display:none">
+    <div class="card"><div class="st">Status</div><div id="rel-preview-content"></div></div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+let clientes=[],lancamentos=[],metas=[];
+let chartDRE=null,chartFluxo=null,chartGarg=null,chartMeta=null,chartPEinst=null;
+const catE=['Serviços prestados','Vendas de produtos','Mensalidade recebida','Comissões','Outros recebimentos'];
+const catS=['Aluguel','Salários / Pró-labore','Insumos / Produtos','Energia / Água / Internet','Marketing / Publicidade','Equipamentos / Manutenção','Impostos / Taxas','Fornecedores','Outros gastos'];
+const nomeMes=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+const nomeMesAbr=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+const COLORS=['#2B7FD4','#5BB8F5','#1DB87A','#D4A017','#E05252','#9B6FD4','#B0BEC5','#3AA876'];
+
+function salvar(){try{localStorage.setItem('aura_clientes',JSON.stringify(clientes));localStorage.setItem('aura_lancamentos',JSON.stringify(lancamentos));localStorage.setItem('aura_metas',JSON.stringify(metas));}catch(e){}}
+function carregar(){try{const c=localStorage.getItem('aura_clientes');const l=localStorage.getItem('aura_lancamentos');const m=localStorage.getItem('aura_metas');if(c)clientes=JSON.parse(c);if(l)lancamentos=JSON.parse(l);if(m)metas=JSON.parse(m);}catch(e){}}
+
+function fmt(v){return'R$ '+parseFloat(v||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function fmtN(v){return parseFloat(v||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}
+
+function showTab(t,btn){
+  document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('screen-'+t).classList.add('active');
+  if(t==='dre')setTimeout(renderDRE,50);
+  if(t==='fluxo')setTimeout(renderFluxo,50);
+  if(t==='gargalos')setTimeout(renderGargalos,50);
+  if(t==='metas')setTimeout(renderMetas,50);
+  if(t==='pe')setTimeout(calcPE,50);
+}
+
+function addCliente(){
+  const nome=document.getElementById('c-nome').value.trim();
+  if(!nome){alert('Informe o nome');return}
+  clientes.push({id:Date.now(),nome,seg:document.getElementById('c-seg').value||'Outro',cidade:document.getElementById('c-cidade').value.trim()||'-'});
+  document.getElementById('c-nome').value='';document.getElementById('c-seg').value='';document.getElementById('c-cidade').value='';
+  renderClientes();updateSelects();salvar();
+}
+function removeCliente(id){
+  if(!confirm('Remover cliente e todos seus dados?'))return;
+  clientes=clientes.filter(c=>c.id!==id);lancamentos=lancamentos.filter(l=>l.clienteId!==id);metas=metas.filter(m=>m.clienteId!==id);
+  renderClientes();updateSelects();salvar();
+}
+function renderClientes(){
+  const el=document.getElementById('lista-clientes');
+  if(!clientes.length){el.innerHTML='<div style="color:var(--textsub);font-size:13px;text-align:center;padding:2rem 0">Nenhum cliente ainda.</div>';return}
+  el.innerHTML='<table><thead><tr><th>Cliente</th><th>Segmento</th><th>Cidade</th><th style="text-align:right">Receita</th><th style="text-align:right">Despesa</th><th style="text-align:right">Resultado</th><th></th></tr></thead><tbody>'+
+    clientes.map(c=>{
+      const lc=lancamentos.filter(l=>l.clienteId===c.id);
+      const rec=lc.filter(l=>l.tipo==='entrada').reduce((a,l)=>a+l.valor,0);
+      const des=lc.filter(l=>l.tipo==='saida').reduce((a,l)=>a+l.valor,0);
+      const res=rec-des;
+      return`<tr><td style="font-weight:600">${c.nome}</td><td><span class="badge bx">${c.seg}</span></td><td style="color:var(--textsub)">${c.cidade}</td><td style="text-align:right;color:#1DB87A">${fmt(rec)}</td><td style="text-align:right;color:#E05252">${fmt(des)}</td><td style="text-align:right"><span class="badge ${res>=0?'bg':'br'}">${fmt(res)}</span></td><td><button class="btn-d" onclick="removeCliente(${c.id})"><i class="ti ti-trash"></i></button></td></tr>`;
+    }).join('')+'</tbody></table>';
+}
+function updateSelects(){
+  ['l-cliente','dre-c','fluxo-c','garg-c','meta-c','meta-filtro-c','rel-c','filtro-lanc','pe-c'].forEach(id=>{
+    const s=document.getElementById(id);if(!s)return;
+    const cur=s.value;
+    s.innerHTML=(['l-cliente','meta-c','rel-c'].includes(id)?'<option value="">Selecione...</option>':'<option value="">Todos</option>')+clientes.map(c=>`<option value="${c.id}">${c.nome}</option>`).join('');
+    s.value=cur;
+  });
+}
+function updateCatSelect(){
+  document.getElementById('l-cat').innerHTML=(document.getElementById('l-tipo').value==='entrada'?catE:catS).map(c=>`<option>${c}</option>`).join('');
+}
+document.getElementById('l-tipo').addEventListener('change',updateCatSelect);
+updateCatSelect();
+document.getElementById('l-data').value=new Date().toISOString().split('T')[0];
+
+function addLancamento(){
+  const cid=parseInt(document.getElementById('l-cliente').value);
+  if(!cid){alert('Selecione um cliente');return}
+  const valor=parseFloat(document.getElementById('l-valor').value);
+  if(!valor||valor<=0){alert('Valor inválido');return}
+  const data=document.getElementById('l-data').value;
+  if(!data){alert('Informe a data');return}
+  lancamentos.push({id:Date.now(),clienteId:cid,tipo:document.getElementById('l-tipo').value,cat:document.getElementById('l-cat').value,valor,data,desc:document.getElementById('l-desc').value.trim()});
+  document.getElementById('l-valor').value='';document.getElementById('l-desc').value='';
+  renderLancamentos();renderClientes();salvar();
+}
+function removeLancamento(id){lancamentos=lancamentos.filter(l=>l.id!==id);renderLancamentos();renderClientes();salvar();}
+function renderLancamentos(){
+  const f=document.getElementById('filtro-lanc').value;
+  const el=document.getElementById('tabela-lancamentos');
+  let d=[...lancamentos].reverse();if(f)d=d.filter(l=>l.clienteId==f);
+  if(!d.length){el.innerHTML='<div style="color:var(--textsub);font-size:13px;text-align:center;padding:2rem 0">Nenhum lançamento.</div>';return}
+  el.innerHTML='<table><thead><tr><th>Data</th><th>Cliente</th><th>Tipo</th><th>Categoria</th><th>Descrição</th><th style="text-align:right">Valor</th><th></th></tr></thead><tbody>'+
+    d.map(l=>{const c=clientes.find(x=>x.id===l.clienteId);return`<tr><td style="color:var(--textsub)">${l.data}</td><td style="font-weight:600">${c?c.nome:'?'}</td><td><span class="badge ${l.tipo==='entrada'?'bg':'br'}">${l.tipo==='entrada'?'Entrada':'Saída'}</span></td><td style="color:var(--textsub)">${l.cat}</td><td>${l.desc||'—'}</td><td style="text-align:right;font-weight:600;color:${l.tipo==='entrada'?'#1DB87A':'#E05252'}">${fmt(l.valor)}</td><td><button class="btn-d" onclick="removeLancamento(${l.id})"><i class="ti ti-trash"></i></button></td></tr>`;}).join('')+'</tbody></table>';
+}
+function filtrar(cid,mes,ano){
+  return lancamentos.filter(l=>{
+    const[y,m]=(l.data||'').split('-');
+    if(cid&&l.clienteId!=cid)return false;
+    if(mes&&m!==mes)return false;
+    if(ano&&y!==ano)return false;
+    return true;
+  });
+}
+function renderDRE(){
+  const cid=document.getElementById('dre-c').value,mes=document.getElementById('dre-m').value,ano=document.getElementById('dre-a').value;
+  const data=filtrar(cid,mes,ano);
+  const rec=data.filter(l=>l.tipo==='entrada').reduce((a,l)=>a+l.valor,0);
+  const des=data.filter(l=>l.tipo==='saida').reduce((a,l)=>a+l.valor,0);
+  const luc=rec-des,marg=rec>0?(luc/rec*100):0;
+  document.getElementById('dre-metricas').innerHTML=`
+    <div class="mc"><div class="mc-label">Receita bruta</div><div class="mc-value green">${fmt(rec)}</div></div>
+    <div class="mc"><div class="mc-label">Despesas totais</div><div class="mc-value red">${fmt(des)}</div></div>
+    <div class="mc"><div class="mc-label">Lucro líquido</div><div class="mc-value ${luc>=0?'green':'red'}">${fmt(luc)}</div></div>
+    <div class="mc"><div class="mc-label">Margem</div><div class="mc-value ${marg>=20?'green':marg>=0?'amber':'red'}">${marg.toFixed(1)}%</div></div>`;
+  const dc={},rc={};
+  data.filter(l=>l.tipo==='saida').forEach(l=>{dc[l.cat]=(dc[l.cat]||0)+l.valor});
+  data.filter(l=>l.tipo==='entrada').forEach(l=>{rc[l.cat]=(rc[l.cat]||0)+l.valor});
+  let html='<div>';
+  if(Object.keys(rc).length){html+='<div class="dre-row sub"><span>Receitas</span></div>';Object.entries(rc).sort((a,b)=>b[1]-a[1]).forEach(([c,v])=>{html+=`<div class="dre-row"><span style="color:var(--textsub)">${c}</span><span style="color:#1DB87A">${fmt(v)}</span></div>`});}
+  if(Object.keys(dc).length){html+='<div class="dre-row sub" style="margin-top:10px"><span>Despesas</span></div>';Object.entries(dc).sort((a,b)=>b[1]-a[1]).forEach(([c,v])=>{html+=`<div class="dre-row"><span style="color:var(--textsub)">${c}</span><span style="color:#E05252">(${fmt(v)})</span></div>`});}
+  html+=`<div class="dre-row total"><span>Resultado</span><span style="color:${luc>=0?'#1DB87A':'#E05252'}">${fmt(luc)}</span></div></div>`;
+  document.getElementById('dre-corpo').innerHTML=html;
+  if(chartDRE)chartDRE.destroy();
+  const cats=Object.keys(dc),vals=Object.values(dc);
+  const cv=document.getElementById('chartDRE');
+  if(!cats.length){cv.parentNode.innerHTML='<div style="text-align:center;padding:2rem;color:var(--textsub)">Sem despesas no período.</div>';return}
+  chartDRE=new Chart(cv,{type:'bar',data:{labels:cats,datasets:[{data:vals,backgroundColor:COLORS.slice(0,cats.length),borderRadius:5}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{ticks:{color:'#8A9BBE',callback:v=>'R$'+v.toLocaleString('pt-BR')},grid:{color:'rgba(255,255,255,0.05)'}},x:{ticks:{color:'#8A9BBE',autoSkip:false,maxRotation:30},grid:{display:false}}}}});
+}
+function getFluxoData(cid,ano){
+  const ent=Array(12).fill(0),sai=Array(12).fill(0);
+  lancamentos.forEach(l=>{
+    if(cid&&l.clienteId!=cid)return;
+    const[y,m]=(l.data||'').split('-');if(y!==ano)return;
+    const mi=parseInt(m)-1;if(mi<0||mi>11)return;
+    if(l.tipo==='entrada')ent[mi]+=l.valor;else sai[mi]+=l.valor;
+  });
+  return{ent,sai,liq:ent.map((e,i)=>e-sai[i])};
+}
+function renderFluxo(){
+  const cid=document.getElementById('fluxo-c').value,ano=document.getElementById('fluxo-a').value;
+  const{ent,sai,liq}=getFluxoData(cid,ano);
+  if(chartFluxo)chartFluxo.destroy();
+  chartFluxo=new Chart(document.getElementById('chartFluxo'),{type:'bar',data:{labels:nomeMesAbr,datasets:[{label:'Entradas',data:ent,backgroundColor:'#1DB87A',borderRadius:4},{label:'Saídas',data:sai,backgroundColor:'#E05252',borderRadius:4},{label:'Líquido',data:liq,type:'line',borderColor:'#5BB8F5',backgroundColor:'rgba(91,184,245,0.08)',tension:0.4,fill:true,pointBackgroundColor:'#5BB8F5',pointRadius:3}]},options:{responsive:true,maintainAspectRatio:false,scales:{y:{ticks:{color:'#8A9BBE',callback:v=>'R$'+v.toLocaleString('pt-BR')},grid:{color:'rgba(255,255,255,0.05)'}},x:{ticks:{color:'#8A9BBE',autoSkip:false},grid:{display:false}}},plugins:{legend:{position:'bottom',labels:{color:'#8A9BBE',boxWidth:12,padding:16}}}}});
+  let html='<table><thead><tr><th>Mês</th><th style="text-align:right">Entradas</th><th style="text-align:right">Saídas</th><th style="text-align:right">Líquido</th><th style="text-align:right">Margem</th></tr></thead><tbody>';
+  let has=false;
+  nomeMesAbr.forEach((m,i)=>{
+    if(!ent[i]&&!sai[i])return;has=true;
+    const mg=ent[i]>0?(liq[i]/ent[i]*100):0;
+    html+=`<tr><td>${m}/${ano}</td><td style="text-align:right;color:#1DB87A">${fmt(ent[i])}</td><td style="text-align:right;color:#E05252">${fmt(sai[i])}</td><td style="text-align:right;font-weight:600;color:${liq[i]>=0?'#1DB87A':'#E05252'}">${fmt(liq[i])}</td><td style="text-align:right"><span class="badge ${mg>=20?'bg':mg>=0?'ba':'br'}">${mg.toFixed(1)}%</span></td></tr>`;
+  });
+  document.getElementById('fluxo-tabela').innerHTML=has?html+'</tbody></table>':'<div style="text-align:center;padding:1rem;color:var(--textsub)">Sem dados no período.</div>';
+}
+function addMeta(){
+  const cid=parseInt(document.getElementById('meta-c').value);if(!cid){alert('Selecione um cliente');return}
+  const mes=document.getElementById('meta-mes').value;
+  const val=parseFloat(document.getElementById('meta-val').value);if(!val||val<=0){alert('Informe a meta');return}
+  const ei=metas.findIndex(m=>m.clienteId===cid&&m.mes===mes);
+  if(ei>=0)metas[ei].valor=val;else metas.push({id:Date.now(),clienteId:cid,mes,valor:val});
+  document.getElementById('meta-val').value='';renderMetas();salvar();
+}
+function removeMeta(id){metas=metas.filter(m=>m.id!==id);renderMetas();salvar();}
+function renderMetas(){
+  const f=document.getElementById('meta-filtro-c').value;
+  let data=f?metas.filter(m=>m.clienteId==f):metas;
+  data=[...data].sort((a,b)=>b.mes.localeCompare(a.mes));
+  const el=document.getElementById('metas-lista');
+  if(!data.length){el.innerHTML='<div style="color:var(--textsub);font-size:13px;text-align:center;padding:2rem 0">Nenhuma meta.</div>';renderMetaChart([]);return}
+  el.innerHTML='<table><thead><tr><th>Cliente</th><th>Período</th><th style="text-align:right">Meta</th><th style="text-align:right">Realizado</th><th style="text-align:right">%</th><th style="text-align:right">Variação</th><th></th></tr></thead><tbody>'+
+    data.map(m=>{
+      const c=clientes.find(x=>x.id===m.clienteId);
+      const[y,mo]=m.mes.split('-');
+      const real=filtrar(m.clienteId,mo,y).filter(l=>l.tipo==='entrada').reduce((a,l)=>a+l.valor,0);
+      const pct=Math.min(real/m.valor*100,200);
+      return`<tr><td style="font-weight:600">${c?c.nome:'?'}</td><td>${nomeMesAbr[parseInt(mo)-1]}/${y}</td><td style="text-align:right">${fmt(m.valor)}</td><td style="text-align:right;color:${real>=m.valor?'#1DB87A':'#E05252'}">${fmt(real)}</td><td style="text-align:right"><span class="badge ${pct>=100?'bg':pct>=60?'ba':'br'}">${pct.toFixed(0)}%</span></td><td style="text-align:right;color:${real-m.valor>=0?'#1DB87A':'#E05252'}">${real-m.valor>=0?'+':''}${fmt(real-m.valor)}</td><td><button class="btn-d" onclick="removeMeta(${m.id})"><i class="ti ti-trash"></i></button></td></tr>`;
+    }).join('')+'</tbody></table>';
+  renderMetaChart(data);
+}
+function renderMetaChart(data){
+  if(chartMeta)chartMeta.destroy();
+  const cv=document.getElementById('chartMeta');
+  if(!data.length){cv.parentNode.innerHTML='<div style="text-align:center;padding:2rem;color:var(--textsub)">Cadastre metas para visualizar.</div>';return}
+  const labels=data.slice(0,8).map(m=>{const c=clientes.find(x=>x.id===m.clienteId);const[y,mo]=m.mes.split('-');return`${c?c.nome.split(' ')[0]:'?'} ${nomeMesAbr[parseInt(mo)-1]}`});
+  const mv=data.slice(0,8).map(m=>m.valor);
+  const rv=data.slice(0,8).map(m=>{const[y,mo]=m.mes.split('-');return filtrar(m.clienteId,mo,y).filter(l=>l.tipo==='entrada').reduce((a,l)=>a+l.valor,0)});
+  chartMeta=new Chart(cv,{type:'bar',data:{labels,datasets:[{label:'Meta',data:mv,backgroundColor:'rgba(43,127,212,0.4)',borderRadius:4,borderColor:'#2B7FD4',borderWidth:1},{label:'Realizado',data:rv,backgroundColor:'#1DB87A',borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{color:'#8A9BBE',boxWidth:12,padding:16}}},scales:{y:{ticks:{color:'#8A9BBE',callback:v=>'R$'+v.toLocaleString('pt-BR')},grid:{color:'rgba(255,255,255,0.05)'}},x:{ticks:{color:'#8A9BBE',autoSkip:false,maxRotation:30},grid:{display:false}}}}});
+}
+function peAutoFill(){
+  const cid=document.getElementById('pe-c').value;if(!cid)return;
+  const lc=lancamentos.filter(l=>l.clienteId==cid);
+  const meses={};lc.forEach(l=>{const ym=(l.data||'').substring(0,7);if(!meses[ym])meses[ym]={ent:0,sai:0};if(l.tipo==='entrada')meses[ym].ent+=l.valor;else meses[ym].sai+=l.valor;});
+  const ms=Object.values(meses);if(!ms.length)return;
+  const avgEnt=ms.reduce((a,m)=>a+m.ent,0)/ms.length;
+  document.getElementById('pe-receita').value=Math.round(avgEnt);
+  if(avgEnt>0)document.getElementById('pe-varper').value=Math.round(ms.reduce((a,m)=>a+m.sai,0)/ms.length/avgEnt*100);
+  calcPE();
+}
+function calcPE(){
+  const fixo=parseFloat(document.getElementById('pe-fixo').value)||0;
+  const varper=parseFloat(document.getElementById('pe-varper').value)||0;
+  const margAlvo=parseFloat(document.getElementById('pe-margem').value)||0;
+  const receita=parseFloat(document.getElementById('pe-receita').value)||0;
+  const mc=100-varper;
+  if(mc<=0){document.getElementById('pe-resultado').innerHTML='<div class="alert-box ad">Custo variável não pode ser 100%.</div>';return}
+  const pe=fixo/(mc/100);
+  const recAlvo=margAlvo>0?fixo/((mc-margAlvo)/100):0;
+  const lucroAtual=receita>0?(receita-fixo-(receita*varper/100)):0;
+  const margAtual=receita>0?(lucroAtual/receita*100):0;
+  const ok=receita>=pe;
+  document.getElementById('pe-resultado').innerHTML=`
+    <div class="g3" style="margin-bottom:12px">
+      <div class="mc"><div class="mc-label">Ponto de equilíbrio</div><div class="mc-value ${ok?'green':'red'}">${fmt(pe)}</div></div>
+      <div class="mc"><div class="mc-label">Receita atual</div><div class="mc-value blue">${receita>0?fmt(receita):'—'}</div></div>
+      <div class="mc"><div class="mc-label">Margem de contribuição</div><div class="mc-value amber">${mc.toFixed(1)}%</div></div>
+    </div>
+    ${recAlvo>0?`<div class="mc" style="margin-bottom:12px"><div class="mc-label">Receita para margem de ${margAlvo}%</div><div class="mc-value amber">${fmt(recAlvo)}</div></div>`:''}
+    <div class="alert-box ${ok?'as':'aw'}">${ok?`Receita supera o PE em ${fmt(receita-pe)}. Margem atual: ${margAtual.toFixed(1)}%.`:`Faltam ${fmt(pe-receita)} para o ponto de equilíbrio.`}</div>`;
+  if(chartPEinst)chartPEinst.destroy();
+  const maxR=Math.max(pe*1.8,receita*1.2,1000);
+  const rs=Array.from({length:11},(_,i)=>Math.round(i*maxR/10));
+  chartPEinst=new Chart(document.getElementById('chartPE'),{type:'line',data:{labels:rs.map(r=>'R$'+r.toLocaleString('pt-BR')),datasets:[
+    {label:'Receita',data:rs,borderColor:'#1DB87A',backgroundColor:'rgba(29,184,122,0.05)',tension:0.3,fill:false,pointRadius:2},
+    {label:'Custos totais',data:rs.map(r=>fixo+r*varper/100),borderColor:'#E05252',backgroundColor:'rgba(224,82,82,0.05)',tension:0.3,fill:false,pointRadius:2},
+    ...(receita>0?[{label:'Receita atual',data:Array(11).fill(receita),borderColor:'#5BB8F5',borderDash:[6,4],tension:0,fill:false,pointRadius:0}]:[])
+  ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{color:'#8A9BBE',boxWidth:12,padding:16}}},scales:{x:{ticks:{color:'#8A9BBE',autoSkip:true,maxTicksLimit:6},grid:{color:'rgba(255,255,255,0.04)'}},y:{ticks:{color:'#8A9BBE',callback:v=>'R$'+v.toLocaleString('pt-BR')},grid:{color:'rgba(255,255,255,0.04)'}}}}});
+}
+function renderGargalos(){
+  const cid=document.getElementById('garg-c').value;
+  const data=cid?lancamentos.filter(l=>l.clienteId==cid):lancamentos;
+  const rec=data.filter(l=>l.tipo==='entrada').reduce((a,l)=>a+l.valor,0);
+  const des=data.filter(l=>l.tipo==='saida').reduce((a,l)=>a+l.valor,0);
+  const luc=rec-des,marg=rec>0?luc/rec*100:0;
+  const alertas=[];
+  if(marg<0)alertas.push({t:'d',m:'Resultado negativo. Revisão urgente necessária.'});
+  else if(marg<15)alertas.push({t:'w',m:`Margem baixa (${marg.toFixed(1)}%). Ideal acima de 20%.`});
+  else alertas.push({t:'s',m:`Margem saudável (${marg.toFixed(1)}%). Continue monitorando.`});
+  const dc={};data.filter(l=>l.tipo==='saida').forEach(l=>{dc[l.cat]=(dc[l.cat]||0)+l.valor});
+  const sorted=Object.entries(dc).sort((a,b)=>b[1]-a[1]);
+  if(sorted.length&&des>0&&sorted[0][1]/des>0.4)alertas.push({t:'w',m:`"${sorted[0][0]}" representa ${(sorted[0][1]/des*100).toFixed(0)}% das despesas.`});
+  document.getElementById('alertas-gargalo').innerHTML=alertas.map(a=>`<div class="alert-box a${a.t[0]}"><i class="ti ti-${a.t==='d'?'alert-circle':a.t==='w'?'alert-triangle':'circle-check'}"></i>${a.m}</div>`).join('');
+  document.getElementById('garg-despesas').innerHTML=!sorted.length?'<div style="color:var(--textsub)">Sem despesas.</div>':sorted.slice(0,6).map(([cat,val])=>{const pct=des>0?val/des*100:0;return`<div style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px"><span>${cat}</span><span style="font-weight:600;color:#E05252">${pct.toFixed(0)}%</span></div><div class="pb"><div class="pf" style="width:${pct}%;background:linear-gradient(90deg,#E05252,#D4A017)"></div></div></div>`}).join('');
+  document.getElementById('garg-saude').innerHTML=[{l:'Receita',v:fmt(rec),c:'#1DB87A'},{l:'Despesa',v:fmt(des),c:'#E05252'},{l:'Lucro',v:fmt(luc),c:luc>=0?'#1DB87A':'#E05252'},{l:'Margem',v:marg.toFixed(1)+'%',c:marg>=20?'#1DB87A':marg>=0?'#D4A017':'#E05252'}].map(k=>`<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px"><span style="color:var(--textsub)">${k.l}</span><span style="font-weight:700;color:${k.c}">${k.v}</span></div>`).join('');
+  if(chartGarg)chartGarg.destroy();
+  if(!sorted.length){document.getElementById('chartGarg').parentNode.innerHTML='<div style="text-align:center;padding:2rem;color:var(--textsub)">Sem despesas.</div>';return}
+  chartGarg=new Chart(document.getElementById('chartGarg'),{type:'doughnut',data:{labels:sorted.map(s=>s[0]),datasets:[{data:sorted.map(s=>s[1]),backgroundColor:COLORS.slice(0,sorted.length),borderWidth:2,borderColor:'#161B27'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{color:'#8A9BBE',boxWidth:12,padding:10,font:{size:11}}}}}});
+}
+
+function gerarPDF(){
+  const cid=document.getElementById('rel-c').value;if(!cid){alert('Selecione um cliente');return}
+  const c=clientes.find(x=>x.id==cid);
+  const mes=document.getElementById('rel-m').value,ano=document.getElementById('rel-a').value;
+  const obs=document.getElementById('rel-obs').value.trim();
+  const data=filtrar(cid,mes,ano);
+  const rec=data.filter(l=>l.tipo==='entrada').reduce((a,l)=>a+l.valor,0);
+  const des=data.filter(l=>l.tipo==='saida').reduce((a,l)=>a+l.valor,0);
+  const luc=rec-des,marg=rec>0?(luc/rec*100):0;
+  const dc={},rc={};
+  data.filter(l=>l.tipo==='saida').forEach(l=>{dc[l.cat]=(dc[l.cat]||0)+l.valor});
+  data.filter(l=>l.tipo==='entrada').forEach(l=>{rc[l.cat]=(rc[l.cat]||0)+l.valor});
+  const sortedDes=Object.entries(dc).sort((a,b)=>b[1]-a[1]);
+  const nomePeriodo=mes?`${nomeMes[parseInt(mes)-1]}/${ano}`:`Ano ${ano}`;
+  const metasPer=metas.filter(m=>{if(m.clienteId!=cid)return false;if(!mes)return m.mes.startsWith(ano);return m.mes===`${ano}-${mes}`});
+  const metaTotal=metasPer.reduce((a,m)=>a+m.valor,0);
+  const metaPct=metaTotal>0?(rec/metaTotal*100):0;
+  const{ent,sai,liq}=getFluxoData(cid,ano);
+  // Calcula PE: usa campos manuais se preenchidos, senão estima dos dados reais do cliente
+  const todosLanc=lancamentos.filter(l=>l.clienteId==cid);
+  const mesesMap={};todosLanc.forEach(l=>{const ym=(l.data||'').substring(0,7);if(!mesesMap[ym])mesesMap[ym]={ent:0,sai:0};if(l.tipo==='entrada')mesesMap[ym].ent+=l.valor;else mesesMap[ym].sai+=l.valor;});
+  const mesesArr=Object.values(mesesMap);
+  const avgEnt=mesesArr.length>0?mesesArr.reduce((a,m)=>a+m.ent,0)/mesesArr.length:rec;
+  const avgSai=mesesArr.length>0?mesesArr.reduce((a,m)=>a+m.sai,0)/mesesArr.length:des;
+  // Separar custo fixo (salários, aluguel) de variável (insumos, fornecedores)
+  const catFixas=['Aluguel','Salários / Pró-labore','Energia / Água / Internet','Equipamentos / Manutenção','Impostos / Taxas'];
+  const catVariaveis=['Insumos / Produtos','Fornecedores','Marketing / Publicidade'];
+  const desFixasAuto=todosLanc.filter(l=>l.tipo==='saida'&&catFixas.includes(l.cat)).reduce((a,l)=>a+l.valor,0);
+  const desVarAuto=todosLanc.filter(l=>l.tipo==='saida'&&catVariaveis.includes(l.cat)).reduce((a,l)=>a+l.valor,0);
+  const totalMesesAuto=Math.max(mesesArr.length,1);
+  const fixoAutoMensal=desFixasAuto/totalMesesAuto;
+  const recTotalAuto=todosLanc.filter(l=>l.tipo==='entrada').reduce((a,l)=>a+l.valor,0)||1;
+  const varperAuto=Math.round(desVarAuto/recTotalAuto*100);
+  const fixoInput=parseFloat(document.getElementById('rel-fixo').value);
+  const varperInput=parseFloat(document.getElementById('rel-varper').value);
+  const margAlvo=parseFloat(document.getElementById('rel-margem').value)||20;
+  const fixo=!isNaN(fixoInput)&&fixoInput>0?fixoInput:fixoAutoMensal;
+  const varper=!isNaN(varperInput)&&varperInput>0?varperInput:varperAuto;
+  const peAuto=fixo<=0||varper>=100;
+  const mc=100-varper;
+  const pe=mc>0&&fixo>0?fixo/(mc/100):0;
+  const recAlvo=mc>margAlvo&&fixo>0?fixo/((mc-margAlvo)/100):0;
+  const lucroAtual=rec>0?(rec-fixo-(rec*varper/100)):0;
+  const margAtual=rec>0?(lucroAtual/rec*100):0;
+  const recomendacoes=[];
+  if(marg<0)recomendacoes.push('Resultado negativo — cortar despesas não essenciais com urgência.');
+  else if(marg<15)recomendacoes.push('Margem abaixo de 15% — revisar precificação e renegociar custos fixos.');
+  if(sortedDes.length&&des>0&&sortedDes[0][1]/des>0.4)recomendacoes.push(`"${sortedDes[0][0]}" representa mais de 40% das despesas — buscar alternativas ou renegociação.`);
+  if(metaTotal>0&&metaPct<80)recomendacoes.push(`Meta atingida em apenas ${metaPct.toFixed(0)}% — revisar estratégia comercial.`);
+  if(pe>0&&rec<pe)recomendacoes.push(`Faturamento abaixo do ponto de equilíbrio (${fmt(pe)}) — risco de prejuízo.`);
+  if(!recomendacoes.length)recomendacoes.push('Indicadores dentro do esperado. Manter acompanhamento mensal.');
+  const lancsPer=[...data].sort((a,b)=>a.data.localeCompare(b.data));
+  let s=1;
+  const sec=(t)=>`<div style="font-size:15px;font-weight:700;margin:28px 0 12px;padding:8px 14px;background:#EEF4FB;border-left:4px solid #2B7FD4;border-radius:0 6px 6px 0;color:#185FA5">${s++}. ${t}</div>`;
+  const html=`<!DOCTYPE html><html><head><meta charset="utf-8"><title>Relatório ${c.nome} – ${nomePeriodo}</title>
+  <style>*{box-sizing:border-box;margin:0;padding:0}body{font-family:Arial,sans-serif;font-size:13px;color:#1A1E2E;line-height:1.6;padding:0;background:#fff}.cover{background:linear-gradient(135deg,#0D1420 0%,#162040 60%,#0D1A35 100%);padding:48px 40px 40px;color:#fff}.logo-row{display:flex;align-items:center;gap:12px;margin-bottom:32px}.aura-txt{font-size:26px;font-weight:700;letter-spacing:4px;color:#5BB8F5}.aura-sub{font-size:10px;letter-spacing:2px;color:#8A9BBE;text-transform:uppercase;margin-top:2px}.cover-title{font-size:28px;font-weight:700;color:#fff;margin-bottom:6px}.cover-sub{font-size:13px;color:#8A9BBE;margin-bottom:20px}.cover-badge{display:inline-block;padding:5px 14px;border-radius:20px;font-size:12px;font-weight:700}.body-content{padding:32px 40px;max-width:860px;margin:0 auto}.section-head{font-size:15px;font-weight:700;margin:28px 0 12px;padding:8px 14px;background:#EEF4FB;border-left:4px solid #2B7FD4;border-radius:0 6px 6px 0;color:#185FA5}.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}.mc{background:#F5F8FC;border:1px solid #D9E6F5;border-radius:8px;padding:12px}.mc-l{font-size:11px;color:#6B7FA3;margin-bottom:4px;text-transform:uppercase;letter-spacing:0.4px}.mc-v{font-size:18px;font-weight:700}table{width:100%;border-collapse:collapse;margin-bottom:14px}th{text-align:left;font-size:11px;font-weight:700;color:#6B7FA3;padding:7px 10px;border-bottom:2px solid #D9E6F5;text-transform:uppercase;letter-spacing:0.3px;background:#F5F8FC}td{padding:7px 10px;border-bottom:0.5px solid #E8EFF8;font-size:12px;color:#1A2240}.dre-row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:0.5px solid #E8EFF8;font-size:13px}.dre-total{display:flex;justify-content:space-between;padding:12px 0 4px;font-size:15px;font-weight:700;border-top:2px solid #2B7FD4;margin-top:6px}.dre-sub{font-size:11px;font-weight:700;color:#6B7FA3;text-transform:uppercase;letter-spacing:0.5px;margin:10px 0 4px}.rec-box{display:flex;gap:8px;padding:9px 12px;border-left:3px solid #D4A017;background:#FBF6E9;border-radius:0 6px 6px 0;margin-bottom:8px;font-size:12px;color:#7A5A00}.pb-wrap{height:7px;background:#E8EFF8;border-radius:4px;overflow:hidden;margin-top:5px}.pb-fill{height:100%;border-radius:4px}.obs-box{border:1px solid #D9E6F5;border-radius:8px;padding:14px;color:#4A5A7A;font-size:13px;line-height:1.8;background:#F5F8FC}.footer{background:linear-gradient(135deg,#0D1420,#162040);padding:16px 40px;margin-top:32px;display:flex;justify-content:space-between;align-items:center}.footer-txt{font-size:11px;color:#8A9BBE}.tag-g{background:#E1F5EE;color:#0A6B44;padding:2px 9px;border-radius:20px;font-size:11px;font-weight:700}.tag-r{background:#FAECE7;color:#993C1D;padding:2px 9px;border-radius:20px;font-size:11px;font-weight:700}.tag-a{background:#FBF6E9;color:#7A5A00;padding:2px 9px;border-radius:20px;font-size:11px;font-weight:700}@media print{body{background:#fff}@page{margin:0;size:A4}}</style>
+  </head><body>
+  <div class="cover">
+    <div class="logo-row">
+      <svg width="38" height="38" viewBox="0 0 44 44" fill="none"><circle cx="22" cy="8" r="5" fill="#5BB8F5"/><path d="M14 38 Q12 24 18 16 Q20 13 22 13 Q24 13 26 16 Q32 24 30 38" stroke="#5BB8F5" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M10 38 Q8 26 14 18 Q16 15 18 15" stroke="#B0BEC5" stroke-width="2.5" fill="none" stroke-linecap="round" opacity="0.7"/><path d="M34 38 Q36 26 30 18 Q28 15 26 15" stroke="#B0BEC5" stroke-width="2.5" fill="none" stroke-linecap="round" opacity="0.7"/></svg>
+      <div><div class="aura-txt">AURA</div><div class="aura-sub">Consultoria Empresarial</div></div>
+    </div>
+    <div class="cover-title">${c.nome}</div>
+    <div class="cover-sub">${c.seg} &nbsp;·&nbsp; ${c.cidade} &nbsp;·&nbsp; Período: ${nomePeriodo}</div>
+    <span class="cover-badge" style="background:${marg>=20?'rgba(29,184,122,0.2)':'rgba(224,82,82,0.2)'};color:${marg>=20?'#4DD9A0':'#F08080'};border:1px solid ${marg>=20?'rgba(29,184,122,0.4)':'rgba(224,82,82,0.4)'}">${marg>=20?'Saudável':'Atenção necessária'}</span>
+    <div style="text-align:right;font-size:11px;color:#8A9BBE;margin-top:-20px">Gerado em ${new Date().toLocaleDateString('pt-BR')} às ${new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}</div>
+  </div>
+  <div class="body-content">
+  <div class="section-head">${s++}. Resumo financeiro</div>
+  <div class="grid4"><div class="mc"><div class="mc-l">Receita bruta</div><div class="mc-v" style="color:#1D9E75">R$ ${fmtN(rec)}</div></div><div class="mc"><div class="mc-l">Despesas totais</div><div class="mc-v" style="color:#D85A30">R$ ${fmtN(des)}</div></div><div class="mc"><div class="mc-l">Lucro líquido</div><div class="mc-v" style="color:${luc>=0?'#1D9E75':'#D85A30'}">R$ ${fmtN(luc)}</div></div><div class="mc"><div class="mc-l">Margem líquida</div><div class="mc-v" style="color:${marg>=20?'#1D9E75':marg>=0?'#BA7517':'#D85A30'}">${marg.toFixed(1)}%</div></div></div>
+  ${metaTotal>0?`<div class="section-head">${s++}. Metas do período</div><div class="grid3"><div class="mc"><div class="mc-l">Meta</div><div class="mc-v" style="color:#185FA5">R$ ${fmtN(metaTotal)}</div></div><div class="mc"><div class="mc-l">Realizado</div><div class="mc-v" style="color:${rec>=metaTotal?'#1D9E75':'#D85A30'}">R$ ${fmtN(rec)}</div></div><div class="mc"><div class="mc-l">Atingimento</div><div class="mc-v" style="color:${metaPct>=100?'#1D9E75':metaPct>=60?'#BA7517':'#D85A30'}">${metaPct.toFixed(0)}%</div></div></div><div style="margin-bottom:20px"><div style="display:flex;justify-content:space-between;font-size:12px;color:#6B7FA3;margin-bottom:5px"><span>Progresso</span><span style="font-weight:700;color:${metaPct>=100?'#1D9E75':'#D85A30'}">${metaPct.toFixed(0)}%</span></div><div class="pb-wrap"><div class="pb-fill" style="background:${metaPct>=100?'#1D9E75':'#BA7517'};width:${Math.min(metaPct,100)}%"></div></div></div>`:''}
+  <div class="section-head">${s++}. DRE — Demonstrativo de Resultado</div>
+  ${Object.keys(rc).length?`<div class="dre-sub">Receitas</div>${Object.entries(rc).map(([cat,val])=>`<div class="dre-row"><span style="color:#4A5A7A">${cat}</span><span style="color:#1D9E75;font-weight:600">R$ ${fmtN(val)}</span></div>`).join('')}`:''} 
+  ${Object.keys(dc).length?`<div class="dre-sub" style="margin-top:12px">Despesas</div>${Object.entries(dc).sort((a,b)=>b[1]-a[1]).map(([cat,val])=>`<div class="dre-row"><span style="color:#4A5A7A">${cat}</span><span style="color:#D85A30;font-weight:600">(R$ ${fmtN(val)})</span></div>`).join('')}`:''}
+  <div class="dre-total"><span>Resultado do período</span><span style="color:${luc>=0?'#1D9E75':'#D85A30'}">R$ ${fmtN(luc)}</span></div>
+  <div class="section-head">${s++}. Fluxo de caixa — ${ano}</div>
+  <table><thead><tr><th>Mês</th><th style="text-align:right">Entradas</th><th style="text-align:right">Saídas</th><th style="text-align:right">Líquido</th><th style="text-align:right">Margem</th></tr></thead><tbody>${nomeMesAbr.map((m,i)=>{if(!ent[i]&&!sai[i])return'';const mg=ent[i]>0?(liq[i]/ent[i]*100):0;return`<tr><td>${m}/${ano}</td><td style="text-align:right;color:#1D9E75">R$ ${fmtN(ent[i])}</td><td style="text-align:right;color:#D85A30">R$ ${fmtN(sai[i])}</td><td style="text-align:right;font-weight:700;color:${liq[i]>=0?'#1D9E75':'#D85A30'}">R$ ${fmtN(liq[i])}</td><td style="text-align:right"><span class="${mg>=20?'tag-g':mg>=0?'tag-a':'tag-r'}">${mg.toFixed(1)}%</span></td></tr>`}).join('')}</tbody></table>
+  ${pe>0?`<div class="section-head">${s++}. Ponto de equilíbrio</div>
+  ${peAuto?`<div style="font-size:11px;color:#6B7FA3;margin-bottom:12px;padding:6px 10px;background:#F5F8FC;border-radius:4px;border-left:3px solid #D9E6F5">Calculado automaticamente com base nos dados lançados. Custo fixo estimado: R$ ${fmtN(fixo)}/mês · Custo variável estimado: ${varper.toFixed(0)}% da receita. Para maior precisão, preencha os campos manualmente.</div>`:''} 
+  <div class="grid3"><div class="mc"><div class="mc-l">Ponto de equilíbrio</div><div class="mc-v" style="color:${rec>=pe?'#1D9E75':'#D85A30'}">R$ ${fmtN(pe)}</div></div><div class="mc"><div class="mc-l">Custo fixo/mês</div><div class="mc-v" style="color:#185FA5">R$ ${fmtN(fixo)}</div></div><div class="mc"><div class="mc-l">Margem de contribuição</div><div class="mc-v" style="color:#BA7517">${mc.toFixed(1)}%</div></div></div>
+  <div class="grid3" style="margin-bottom:14px"><div class="mc"><div class="mc-l">Custo variável</div><div class="mc-v" style="color:#185FA5">${varper.toFixed(0)}%</div></div><div class="mc"><div class="mc-l">Status</div><div class="mc-v" style="color:${rec>=pe?'#1D9E75':'#D85A30'};font-size:14px">${rec>=pe?'Acima do PE':'Abaixo do PE'}</div></div>${recAlvo>0?`<div class="mc"><div class="mc-l">Receita para margem de ${margAlvo}%</div><div class="mc-v" style="color:#BA7517">R$ ${fmtN(recAlvo)}</div></div>`:'<div class="mc"><div class="mc-l">Margem atual estimada</div><div class="mc-v" style="color:'+( margAtual>=20?'#1D9E75':margAtual>=0?'#BA7517':'#D85A30')+'">'+margAtual.toFixed(1)+'%</div></div>'}</div>
+  <div style="padding:10px 14px;border-left:3px solid ${rec>=pe?'#1D9E75':'#BA7517'};background:${rec>=pe?'#E8F8F2':'#FBF6E9'};border-radius:0 6px 6px 0;font-size:12px;color:${rec>=pe?'#0A6B44':'#7A5A00'};margin-bottom:14px">${rec>=pe?`Faturamento supera o PE em R$ ${fmtN(rec-pe)}. Margem estimada: ${margAtual.toFixed(1)}%.`:`Faltam R$ ${fmtN(pe-rec)} para atingir o ponto de equilíbrio.`}</div>`:''} 
+  <div class="section-head">${s++}. Análise de gargalos</div>
+  ${sortedDes.length?`<table><thead><tr><th>Categoria</th><th style="text-align:right">Valor</th><th style="text-align:right">% das despesas</th></tr></thead><tbody>${sortedDes.map(([cat,val])=>{const pct=des>0?val/des*100:0;return`<tr><td>${cat}</td><td style="text-align:right;color:#D85A30;font-weight:600">R$ ${fmtN(val)}</td><td style="text-align:right"><span class="${pct>40?'tag-r':pct>25?'tag-a':'tag-g'}">${pct.toFixed(0)}%</span></td></tr>`}).join('')}</tbody></table>`:'<p style="color:#6B7FA3">Sem despesas registradas.</p>'}
+  ${lancsPer.length?`<div class="section-head">${s++}. Lançamentos do período</div><table><thead><tr><th>Data</th><th>Tipo</th><th>Categoria</th><th>Descrição</th><th style="text-align:right">Valor</th></tr></thead><tbody>${lancsPer.map(l=>`<tr><td>${l.data}</td><td><span class="${l.tipo==='entrada'?'tag-g':'tag-r'}">${l.tipo==='entrada'?'Entrada':'Saída'}</span></td><td style="color:#6B7FA3">${l.cat}</td><td>${l.desc||'—'}</td><td style="text-align:right;font-weight:700;color:${l.tipo==='entrada'?'#1D9E75':'#D85A30'}">R$ ${fmtN(l.valor)}</td></tr>`).join('')}</tbody></table>`:''}
+  <div class="section-head">${s++}. Recomendações</div>
+  ${recomendacoes.map(r=>`<div class="rec-box"><span style="font-weight:700;flex-shrink:0">→</span><span>${r}</span></div>`).join('')}
+  ${obs?`<div class="section-head">${s++}. Observações do consultor</div><div class="obs-box">${obs}</div>`:''}
+  </div>
+  <div class="footer"><div style="display:flex;align-items:center;gap:10px"><svg width="24" height="24" viewBox="0 0 44 44" fill="none"><circle cx="22" cy="8" r="5" fill="#5BB8F5"/><path d="M14 38 Q12 24 18 16 Q20 13 22 13 Q24 13 26 16 Q32 24 30 38" stroke="#5BB8F5" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M10 38 Q8 26 14 18 Q16 15 18 15" stroke="#B0BEC5" stroke-width="2" fill="none" stroke-linecap="round" opacity="0.6"/><path d="M34 38 Q36 26 30 18 Q28 15 26 15" stroke="#B0BEC5" stroke-width="2" fill="none" stroke-linecap="round" opacity="0.6"/></svg><div><div style="color:#5BB8F5;font-size:13px;font-weight:700;letter-spacing:2px">AURA</div><div style="color:#8A9BBE;font-size:10px;letter-spacing:1px">Consultoria Empresarial</div></div></div><div class="footer-txt" style="text-align:right"><div>Relatório gerado em ${new Date().toLocaleDateString('pt-BR')}</div><div>${c.nome} · ${nomePeriodo}</div></div></div>
+  <script>window.onload=function(){window.print()}<\/script></body></html>`;
+  document.getElementById('rel-preview-content').innerHTML=`<div style="padding:12px 14px;background:rgba(43,127,212,0.1);border:1px solid var(--blue3);border-radius:8px;font-size:13px;color:var(--blue2)"><i class="ti ti-circle-check" style="margin-right:6px"></i>Relatório gerado com ${lancsPer.length} lançamentos. Abrindo PDF...</div>`;
+  document.getElementById('preview-relatorio').style.display='block';
+  setTimeout(()=>{const w=window.open('','_blank');if(!w){alert('Permita pop-ups no navegador.');return}w.document.write(html);w.document.close();},100);
+}
+
+function exportarExcel(){
+  if(!window.XLSX){alert('Aguarde o carregamento...');return}
+  const wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['Nome','Segmento','Cidade']].concat(clientes.map(c=>[c.nome,c.seg,c.cidade]))),'Clientes');
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['Data','Cliente','Tipo','Categoria','Descrição','Valor']].concat(lancamentos.map(l=>{const c=clientes.find(x=>x.id===l.clienteId);return[l.data,c?c.nome:'?',l.tipo,l.cat,l.desc,l.valor]}))),'Lançamentos');
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['Cliente','Período','Meta','Realizado']].concat(metas.map(m=>{const c=clientes.find(x=>x.id===m.clienteId);const[y,mo]=m.mes.split('-');const real=filtrar(m.clienteId,mo,y).filter(l=>l.tipo==='entrada').reduce((a,l)=>a+l.valor,0);return[c?c.nome:'?',m.mes,m.valor,real]}))),'Metas');
+  XLSX.writeFile(wb,'aura_gestao.xlsx');
+}
+
+function exportarDados(){
+  const dados={versao:'1.0',exportadoEm:new Date().toISOString(),clientes,lancamentos,metas};
+  const blob=new Blob([JSON.stringify(dados,null,2)],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='aura_backup_'+new Date().toISOString().slice(0,10)+'.json';
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+function importarDados(event){
+  const file=event.target.files[0];
+  if(!file)return;
+  const reader=new FileReader();
+  reader.onload=function(e){
+    try{
+      const dados=JSON.parse(e.target.result);
+      if(!dados.clientes||!dados.lancamentos){alert('Arquivo inválido. Certifique-se de usar um backup exportado pelo sistema.');return}
+      const total=(dados.clientes.length||0)+(dados.lancamentos.length||0);
+      if(!confirm(`Importar ${dados.clientes.length} cliente(s) e ${dados.lancamentos.length} lançamento(s)?\n\nOs dados atuais serão SUBSTITUÍDOS pelos dados do backup.`))return;
+      clientes=dados.clientes||[];
+      lancamentos=dados.lancamentos||[];
+      metas=dados.metas||[];
+      salvar();
+      renderClientes();
+      updateSelects();
+      renderLancamentos();
+      alert('Dados importados com sucesso! '+dados.clientes.length+' clientes e '+dados.lancamentos.length+' lançamentos carregados.');
+    }catch(err){alert('Erro ao ler o arquivo. Verifique se é um backup válido.');}
+  };
+  reader.readAsText(file);
+  event.target.value='';
+}
+
+// Inicialização
+carregar();
+renderClientes();
+updateSelects();
+renderLancamentos();
+</script>
+</body>
+</html>
