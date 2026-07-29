@@ -92,7 +92,7 @@ tr:hover td{background:rgba(43,127,212,0.05)}
     </div>
   </div>
   <div style="display:flex;align-items:center;gap:10px">
-    <button class="btn-s" onclick="exportarDados()" title="Backup completo dos dados"><i class="ti ti-database-export"></i> Backup</button> <button class="btn-s" onclick="document.getElementById('importInput').click()" title="Importar dados de outro PC"><i class="ti ti-database-import"></i> Importar</button> <input type="file" id="importInput" accept=".json" style="display:none" onchange="importarDados(event)"> <button class="btn-s" onclick="exportarExcel()"><i class="ti ti-download"></i> Excel</button>
+    <button class="btn-s" onclick="exportarExcel()"><i class="ti ti-download"></i> Exportar Excel</button>
     <div style="text-align:right;font-size:11px;color:var(--textsub)">
       <div style="color:var(--blue2);font-weight:600;font-size:12px">Sistema de Gestão</div>
       <div>v3.0</div>
@@ -281,7 +281,15 @@ tr:hover td{background:rgba(43,127,212,0.05)}
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://unpkg.com/@supabase/supabase-js@2"></script>
 <script>
+// ===== CONFIGURAÇÃO SUPABASE =====
+// Preencha com os dados do seu projeto (Project Settings > API)
+const SUPABASE_URL = 'https://phidcyaolcfxydwrqbcj.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_4Nyne7ola-eGBCZbQQlE2Q_NTvqD5xH';
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+// ==================================
+
 let clientes=[],lancamentos=[],metas=[];
 let chartDRE=null,chartFluxo=null,chartGarg=null,chartMeta=null,chartPEinst=null;
 const catE=['Serviços prestados','Vendas de produtos','Mensalidade recebida','Comissões','Outros recebimentos'];
@@ -290,8 +298,53 @@ const nomeMes=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Ag
 const nomeMesAbr=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
 const COLORS=['#2B7FD4','#5BB8F5','#1DB87A','#D4A017','#E05252','#9B6FD4','#B0BEC5','#3AA876'];
 
-function salvar(){try{localStorage.setItem('aura_clientes',JSON.stringify(clientes));localStorage.setItem('aura_lancamentos',JSON.stringify(lancamentos));localStorage.setItem('aura_metas',JSON.stringify(metas));}catch(e){}}
-function carregar(){try{const c=localStorage.getItem('aura_clientes');const l=localStorage.getItem('aura_lancamentos');const m=localStorage.getItem('aura_metas');if(c)clientes=JSON.parse(c);if(l)lancamentos=JSON.parse(l);if(m)metas=JSON.parse(m);}catch(e){}}
+let salvando=false, salvarPendente=false;
+async function salvar(){
+  // sempre guarda uma cópia local como cache de segurança (não é mais a fonte principal)
+  try{localStorage.setItem('aura_clientes',JSON.stringify(clientes));localStorage.setItem('aura_lancamentos',JSON.stringify(lancamentos));localStorage.setItem('aura_metas',JSON.stringify(metas));}catch(e){}
+  if(salvando){salvarPendente=true;return}
+  salvando=true;
+  mostrarStatusSalvamento('salvando');
+  const{error}=await sb.from('aura_dados').upsert({id:1,clientes,lancamentos,metas,updated_at:new Date().toISOString()});
+  salvando=false;
+  if(error){
+    console.error('Erro ao salvar no Supabase:',error);
+    mostrarStatusSalvamento('erro');
+  }else{
+    mostrarStatusSalvamento('ok');
+  }
+  if(salvarPendente){salvarPendente=false;salvar();}
+}
+async function carregar(){
+  const{data,error}=await sb.from('aura_dados').select('*').eq('id',1).maybeSingle();
+  if(error){
+    console.error('Erro ao carregar do Supabase:',error);
+    alert('Não foi possível conectar ao banco de dados. Verifique sua internet ou a configuração do Supabase. Os dados mostrados podem estar desatualizados (cache local).');
+    try{const c=localStorage.getItem('aura_clientes');const l=localStorage.getItem('aura_lancamentos');const m=localStorage.getItem('aura_metas');if(c)clientes=JSON.parse(c);if(l)lancamentos=JSON.parse(l);if(m)metas=JSON.parse(m);}catch(e){}
+    return;
+  }
+  if(data){
+    clientes=data.clientes||[];
+    lancamentos=data.lancamentos||[];
+    metas=data.metas||[];
+  }else{
+    // primeira vez: nenhuma linha ainda no banco, cria uma vazia
+    clientes=[];lancamentos=[];metas=[];
+    await sb.from('aura_dados').insert({id:1,clientes:[],lancamentos:[],metas:[]});
+  }
+}
+function mostrarStatusSalvamento(estado){
+  let el=document.getElementById('status-sync');
+  if(!el){
+    el=document.createElement('div');
+    el.id='status-sync';
+    el.style.cssText='position:fixed;bottom:16px;right:16px;padding:6px 12px;border-radius:20px;font-size:11px;font-weight:600;z-index:1000;transition:opacity 0.3s;box-shadow:0 2px 8px rgba(0,0,0,0.3)';
+    document.body.appendChild(el);
+  }
+  if(estado==='salvando'){el.textContent='Salvando...';el.style.background='var(--bg3)';el.style.color='var(--textsub)';el.style.opacity='1';}
+  else if(estado==='ok'){el.textContent='✓ Salvo';el.style.background='rgba(29,184,122,0.15)';el.style.color='#4DD9A0';el.style.opacity='1';setTimeout(()=>{if(el)el.style.opacity='0'},1500);}
+  else if(estado==='erro'){el.textContent='⚠ Erro ao salvar';el.style.background='rgba(224,82,82,0.15)';el.style.color='#F08080';el.style.opacity='1';}
+}
 
 function fmt(v){return'R$ '+parseFloat(v||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}
 function fmtN(v){return parseFloat(v||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}
@@ -624,45 +677,13 @@ function exportarExcel(){
   XLSX.writeFile(wb,'aura_gestao.xlsx');
 }
 
-function exportarDados(){
-  const dados={versao:'1.0',exportadoEm:new Date().toISOString(),clientes,lancamentos,metas};
-  const blob=new Blob([JSON.stringify(dados,null,2)],{type:'application/json'});
-  const a=document.createElement('a');
-  a.href=URL.createObjectURL(blob);
-  a.download='aura_backup_'+new Date().toISOString().slice(0,10)+'.json';
-  a.click();
-  URL.revokeObjectURL(a.href);
-}
-
-function importarDados(event){
-  const file=event.target.files[0];
-  if(!file)return;
-  const reader=new FileReader();
-  reader.onload=function(e){
-    try{
-      const dados=JSON.parse(e.target.result);
-      if(!dados.clientes||!dados.lancamentos){alert('Arquivo inválido. Certifique-se de usar um backup exportado pelo sistema.');return}
-      const total=(dados.clientes.length||0)+(dados.lancamentos.length||0);
-      if(!confirm(`Importar ${dados.clientes.length} cliente(s) e ${dados.lancamentos.length} lançamento(s)?\n\nOs dados atuais serão SUBSTITUÍDOS pelos dados do backup.`))return;
-      clientes=dados.clientes||[];
-      lancamentos=dados.lancamentos||[];
-      metas=dados.metas||[];
-      salvar();
-      renderClientes();
-      updateSelects();
-      renderLancamentos();
-      alert('Dados importados com sucesso! '+dados.clientes.length+' clientes e '+dados.lancamentos.length+' lançamentos carregados.');
-    }catch(err){alert('Erro ao ler o arquivo. Verifique se é um backup válido.');}
-  };
-  reader.readAsText(file);
-  event.target.value='';
-}
-
 // Inicialização
-carregar();
-renderClientes();
-updateSelects();
-renderLancamentos();
+(async function init(){
+  await carregar();
+  renderClientes();
+  updateSelects();
+  renderLancamentos();
+})();
 </script>
 </body>
 </html>
