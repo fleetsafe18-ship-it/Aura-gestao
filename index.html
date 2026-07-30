@@ -103,11 +103,16 @@ tr:hover td{background:rgba(43,127,212,0.05)}
 <div class="tab-bar">
   <button class="tab active" onclick="showTab('clientes',this)"><i class="ti ti-users"></i> Clientes</button>
   <button class="tab" onclick="showTab('lancamentos',this)"><i class="ti ti-plus"></i> Lançamentos</button>
+  <button class="tab" onclick="showTab('resumo',this)"><i class="ti ti-report-analytics"></i> Resumo</button>
   <button class="tab" onclick="showTab('dre',this)"><i class="ti ti-chart-bar"></i> DRE</button>
   <button class="tab" onclick="showTab('fluxo',this)"><i class="ti ti-calendar"></i> Fluxo de Caixa</button>
+  <button class="tab" onclick="showTab('socios',this)"><i class="ti ti-user-dollar"></i> Sócios</button>
+  <button class="tab" onclick="showTab('investimentos',this)"><i class="ti ti-building-bank"></i> Investimentos</button>
+  <button class="tab" onclick="showTab('dividas',this)"><i class="ti ti-credit-card"></i> Dívidas</button>
   <button class="tab" onclick="showTab('metas',this)"><i class="ti ti-target"></i> Metas</button>
   <button class="tab" onclick="showTab('pe',this)"><i class="ti ti-chart-line"></i> Ponto de Equilíbrio</button>
   <button class="tab" onclick="showTab('gargalos',this)"><i class="ti ti-alert-triangle"></i> Gargalos</button>
+  <button class="tab" onclick="showTab('qualidade',this)"><i class="ti ti-shield-check"></i> Qualidade &amp; Status</button>
   <button class="tab" onclick="showTab('relatorio',this)"><i class="ti ti-file-text"></i> Relatório PDF</button>
 </div>
 
@@ -138,17 +143,34 @@ tr:hover td{background:rgba(43,127,212,0.05)}
 <div id="screen-lancamentos" class="screen">
   <div class="card card-blue">
     <div class="st">Novo lançamento</div>
-    <div class="g2">
+    <div class="g3">
       <div><label>Cliente</label><select id="l-cliente"><option value="">Selecione...</option></select></div>
-      <div><label>Tipo</label><select id="l-tipo"><option value="entrada">Entrada (receita)</option><option value="saida">Saída (despesa)</option></select></div>
+      <div><label>Natureza do lançamento</label><select id="l-natureza" onchange="onChangeNatureza()"></select></div>
+      <div><label>Categoria</label><select id="l-categoria" onchange="onChangeCategoria()"></select></div>
     </div>
     <div class="g3">
-      <div><label>Categoria</label><select id="l-cat"></select></div>
-      <div><label>Valor (R$)</label><input id="l-valor" type="number" placeholder="0,00" min="0" step="0.01"></div>
-      <div><label>Data</label><input id="l-data" type="date"></div>
+      <div id="l-subcategoria-wrap"><label>Subcategoria</label><select id="l-subcategoria"></select></div>
+      <div><label>Tipo de pessoa relacionada</label><select id="l-tipopessoa"><option value="">Selecione...</option></select></div>
+      <div><label>Pessoa / empresa relacionada</label><input id="l-pessoa" type="text" placeholder="Ex: Paulinho, Liberté..."></div>
     </div>
-    <div style="margin-bottom:14px"><label>Descrição</label><input id="l-desc" type="text" placeholder="Descrição opcional..."></div>
-    <button class="btn-p" onclick="addLancamento()"><i class="ti ti-check"></i> Registrar lançamento</button>
+    <div style="margin-bottom:14px"><label>Descrição</label><input id="l-desc" type="text" placeholder="Descreva o lançamento..." oninput="onInputDescricao()"></div>
+    <div id="l-sugestao-alerta"></div>
+    <div class="g3">
+      <div><label>Data de competência</label><input id="l-datacomp" type="date"></div>
+      <div><label>Data de pagamento</label><input id="l-datapag" type="date"></div>
+      <div><label>Forma de pagamento</label><select id="l-formapag"></select></div>
+    </div>
+    <div class="g4">
+      <div><label>Valor bruto (R$)</label><input id="l-valorbruto" type="number" placeholder="0,00" min="0" step="0.01" oninput="calcValorLiquido()"></div>
+      <div><label>Taxas (R$)</label><input id="l-taxas" type="number" placeholder="0,00" min="0" step="0.01" oninput="calcValorLiquido()"></div>
+      <div><label>Descontos (R$)</label><input id="l-descontos" type="number" placeholder="0,00" min="0" step="0.01" oninput="calcValorLiquido()"></div>
+      <div><label>Valor líquido</label><input id="l-valorliquido" type="text" disabled style="opacity:0.7"></div>
+    </div>
+    <div class="g3">
+      <div><label>Lançamento recorrente?</label><select id="l-recorrente"><option value="nao">Não</option><option value="sim">Sim</option></select></div>
+      <div><label>Comprovante (link ou referência)</label><input id="l-comprovante" type="text" placeholder="Cole um link ou nome do arquivo"></div>
+      <div style="display:flex;align-items:flex-end"><button class="btn-p" style="width:100%;justify-content:center" onclick="addLancamento()"><i class="ti ti-check"></i> Registrar lançamento</button></div>
+    </div>
   </div>
   <div class="card">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
@@ -157,6 +179,55 @@ tr:hover td{background:rgba(43,127,212,0.05)}
     </div>
     <div id="tabela-lancamentos"><div style="color:var(--textsub);font-size:13px;text-align:center;padding:2rem 0">Nenhum lançamento ainda.</div></div>
   </div>
+</div>
+
+<!-- RESUMO EXECUTIVO -->
+<div id="screen-resumo" class="screen">
+  <div class="filter-bar">
+    <label>Cliente:</label><select id="resumo-c" style="width:auto" onchange="renderResumo()"><option value="">Todos</option></select>
+    <label>Mês:</label>
+    <select id="resumo-m" style="width:auto" onchange="renderResumo()">
+      <option value="">Todos</option>
+      <option value="01">Jan</option><option value="02">Fev</option><option value="03">Mar</option>
+      <option value="04">Abr</option><option value="05">Mai</option><option value="06">Jun</option>
+      <option value="07">Jul</option><option value="08">Ago</option><option value="09">Set</option>
+      <option value="10">Out</option><option value="11">Nov</option><option value="12">Dez</option>
+    </select>
+    <label>Ano:</label>
+    <select id="resumo-a" style="width:auto" onchange="renderResumo()"><option value="2025">2025</option><option value="2026" selected>2026</option></select>
+  </div>
+  <div style="font-size:11px;color:var(--textsub);margin-bottom:14px">Custos fixos/variáveis são uma estimativa por categoria (Ocupação e Serviços profissionais como fixos; Insumos, Marketing e Pessoal como variáveis). Ajustes finos devem considerar a realidade de cada cliente.</div>
+  <div id="resumo-corpo"></div>
+</div>
+
+<!-- SÓCIOS -->
+<div id="screen-socios" class="screen">
+  <div class="filter-bar">
+    <label>Cliente:</label><select id="socios-c" style="width:auto" onchange="renderSocios()"><option value="">Todos</option></select>
+    <label>Ano:</label><select id="socios-a" style="width:auto" onchange="renderSocios()"><option value="">Todos</option><option value="2025">2025</option><option value="2026" selected>2026</option></select>
+  </div>
+  <div id="socios-metricas" class="g3"></div>
+  <div class="card"><div class="st">Retiradas, aportes e distribuições</div><div id="socios-tabela"></div></div>
+</div>
+
+<!-- INVESTIMENTOS -->
+<div id="screen-investimentos" class="screen">
+  <div class="filter-bar">
+    <label>Cliente:</label><select id="invest-c" style="width:auto" onchange="renderInvestimentos()"><option value="">Todos</option></select>
+    <label>Ano:</label><select id="invest-a" style="width:auto" onchange="renderInvestimentos()"><option value="">Todos</option><option value="2025">2025</option><option value="2026" selected>2026</option></select>
+  </div>
+  <div id="invest-metricas" class="g3"></div>
+  <div class="card"><div class="st">Investimentos por categoria</div><div id="invest-tabela"></div></div>
+</div>
+
+<!-- DÍVIDAS -->
+<div id="screen-dividas" class="screen">
+  <div class="filter-bar">
+    <label>Cliente:</label><select id="div-c" style="width:auto" onchange="renderDividas()"><option value="">Todos</option></select>
+    <label>Ano:</label><select id="div-a" style="width:auto" onchange="renderDividas()"><option value="">Todos</option><option value="2025">2025</option><option value="2026" selected>2026</option></select>
+  </div>
+  <div id="div-metricas" class="g3"></div>
+  <div class="card"><div class="st">Pagamentos por categoria</div><div id="div-tabela"></div></div>
 </div>
 
 <!-- DRE -->
@@ -244,6 +315,20 @@ tr:hover td{background:rgba(43,127,212,0.05)}
   <div class="card"><div class="st">Distribuição de despesas</div><div style="position:relative;width:100%;height:260px"><canvas id="chartGarg"></canvas></div></div>
 </div>
 
+<!-- QUALIDADE & STATUS -->
+<div id="screen-qualidade" class="screen">
+  <div class="filter-bar">
+    <label>Cliente:</label><select id="qual-c" style="width:auto" onchange="renderQualidade()"><option value="">Todos</option></select>
+  </div>
+  <div class="st">Status geral</div>
+  <div class="g4" id="qual-status"></div>
+  <div class="card">
+    <div class="st">Indicador de qualidade dos dados</div>
+    <div id="qual-score" style="margin-bottom:14px"></div>
+    <div id="qual-problemas"></div>
+  </div>
+</div>
+
 <!-- RELATÓRIO PDF -->
 <div id="screen-relatorio" class="screen">
   <div class="card card-blue">
@@ -294,6 +379,72 @@ let clientes=[],lancamentos=[],metas=[];
 let chartDRE=null,chartFluxo=null,chartGarg=null,chartMeta=null,chartPEinst=null;
 const catE=['Serviços prestados','Vendas de produtos','Mensalidade recebida','Comissões','Outros recebimentos'];
 const catS=['Aluguel','Salários / Pró-labore','Insumos / Produtos','Energia / Água / Internet','Marketing / Publicidade','Equipamentos / Manutenção','Impostos / Taxas','Fornecedores','Outros gastos'];
+
+// ===== NOVA ESTRUTURA: NATUREZA / CATEGORIA / SUBCATEGORIA =====
+const NATUREZAS=['Receita','Despesa operacional','Investimento','Retirada de sócio','Aporte de sócio','Pagamento de dívida','Transferência','Estorno'];
+// sinal fixo do caixa por natureza; null = usuário escolhe (Transferência/Estorno)
+const SINAL_NATUREZA={'Receita':'entrada','Despesa operacional':'saida','Investimento':'saida','Retirada de sócio':'saida','Aporte de sócio':'entrada','Pagamento de dívida':'saida','Transferência':null,'Estorno':null};
+// naturezas que entram no DRE operacional (as demais são fluxo de caixa mas não resultado operacional)
+const DRE_NATUREZAS={'Receita':'entrada','Despesa operacional':'saida'};
+const CATEGORIAS={
+  'Receita':{'Serviços prestados':[],'Vendas de produtos':[],'Mensalidade recebida':[],'Comissões':[],'Outros recebimentos':[]},
+  'Despesa operacional':{
+    'Insumos e produtos':['Produtos químicos','Materiais descartáveis','Copa e consumo'],
+    'Pessoal':['Salários','Comissões','Pró-labore','Adiantamentos'],
+    'Ocupação':['Aluguel','Energia','Água','Internet'],
+    'Marketing':['Tráfego pago','Site','Produção de conteúdo'],
+    'Serviços profissionais':['Consultoria','Contabilidade','Jurídico'],
+    'Outros gastos':[]
+  },
+  'Investimento':{'Equipamentos':[],'Reformas / Infraestrutura':[],'Tecnologia / Software':[],'Outros investimentos':[]},
+  'Retirada de sócio':{'Sócios':['Retirada','Distribuição de lucros']},
+  'Aporte de sócio':{'Sócios':['Aporte']},
+  'Pagamento de dívida':{'Dívidas':['Financiamentos','Consórcio','Parcelamentos']},
+  'Transferência':{'Transferência entre contas':[]},
+  'Estorno':{'Estorno':[]}
+};
+const TIPOS_PESSOA=['Cliente','Fornecedor','Funcionário','Sócio','Outro'];
+const FORMAS_PAGAMENTO=['Dinheiro','Pix','Cartão de crédito','Cartão de débito','Boleto','Transferência bancária','Outro'];
+// classificação aproximada de categorias operacionais em custo fixo x variável (para o resumo executivo)
+const CATEGORIAS_FIXAS=['Ocupação','Serviços profissionais'];
+const CATEGORIAS_VARIAVEIS=['Insumos e produtos','Marketing','Pessoal'];
+
+// motor de sugestão automática a partir da descrição
+function sugerirClassificacao(desc){
+  const d=(desc||'').toLowerCase();
+  const regras=[
+    {palavras:['meta ads','google ads','patrocinado','tráfego pago','trafego pago'],natureza:'Despesa operacional',categoria:'Marketing',subcategoria:'Tráfego pago'},
+    {palavras:['sumire','sumiré','alumínio','aluminio','coloração','coloracao'],natureza:'Despesa operacional',categoria:'Insumos e produtos',subcategoria:'Produtos químicos'},
+    {palavras:['energia'],natureza:'Despesa operacional',categoria:'Ocupação',subcategoria:'Energia'},
+    {palavras:['água','agua'],natureza:'Despesa operacional',categoria:'Ocupação',subcategoria:'Água'},
+    {palavras:['internet'],natureza:'Despesa operacional',categoria:'Ocupação',subcategoria:'Internet'},
+    {palavras:['aluguel'],natureza:'Despesa operacional',categoria:'Ocupação',subcategoria:'Aluguel'},
+    {palavras:['consórcio','consorcio'],natureza:'Pagamento de dívida',categoria:'Dívidas',subcategoria:'Consórcio'},
+    {palavras:['adiantamento'],ambigua:true,mensagem:'"Adiantamento" pode ser Pró-labore (Pessoal) ou Retirada de sócio — confirme antes de salvar.'}
+  ];
+  for(const r of regras){
+    if(r.palavras.some(p=>d.includes(p))){
+      if(r.ambigua)return{ambigua:true,mensagem:r.mensagem};
+      return{natureza:r.natureza,categoria:r.categoria,subcategoria:r.subcategoria,mensagem:`Sugestão automática com base na descrição: ${r.natureza} → ${r.categoria}${r.subcategoria?' → '+r.subcategoria:''}`};
+    }
+  }
+  return null;
+}
+// alertas de classificação improvável (descrição x classificação escolhida)
+function verificarAlertaImprovavel(desc,natureza,categoria,subcategoria){
+  const d=(desc||'').toLowerCase();
+  const alertas=[];
+  if((d.includes('sumire')||d.includes('sumiré'))&&(categoria==='Ocupação'||subcategoria==='Aluguel'))
+    alertas.push('"Sumirê" costuma ser insumo, não parece combinar com Ocupação/Aluguel.');
+  if(d.includes('auxiliar')&&categoria==='Insumos e produtos')
+    alertas.push('"Auxiliar" parece referência a pessoal, não a insumo.');
+  if(d.includes('patrocinado')&&categoria==='Insumos e produtos')
+    alertas.push('"Patrocinado" parece gasto de Marketing, não insumo.');
+  if((d.includes('retirada')||d.includes('sócio')||d.includes('socio'))&&natureza==='Despesa operacional')
+    alertas.push('A descrição sugere retirada de sócio — considere usar a natureza "Retirada de sócio" em vez de Despesa operacional.');
+  return alertas;
+}
+
 const nomeMes=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
 const nomeMesAbr=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
 const COLORS=['#2B7FD4','#5BB8F5','#1DB87A','#D4A017','#E05252','#9B6FD4','#B0BEC5','#3AA876'];
@@ -359,6 +510,11 @@ function showTab(t,btn){
   if(t==='gargalos')setTimeout(renderGargalos,50);
   if(t==='metas')setTimeout(renderMetas,50);
   if(t==='pe')setTimeout(calcPE,50);
+  if(t==='resumo')setTimeout(renderResumo,50);
+  if(t==='socios')setTimeout(renderSocios,50);
+  if(t==='investimentos')setTimeout(renderInvestimentos,50);
+  if(t==='dividas')setTimeout(renderDividas,50);
+  if(t==='qualidade')setTimeout(renderQualidade,50);
 }
 
 function addCliente(){
@@ -386,29 +542,135 @@ function renderClientes(){
     }).join('')+'</tbody></table>';
 }
 function updateSelects(){
-  ['l-cliente','dre-c','fluxo-c','garg-c','meta-c','meta-filtro-c','rel-c','filtro-lanc','pe-c'].forEach(id=>{
+  ['l-cliente','dre-c','fluxo-c','garg-c','meta-c','meta-filtro-c','rel-c','filtro-lanc','pe-c','resumo-c','socios-c','invest-c','div-c','qual-c'].forEach(id=>{
     const s=document.getElementById(id);if(!s)return;
     const cur=s.value;
     s.innerHTML=(['l-cliente','meta-c','rel-c'].includes(id)?'<option value="">Selecione...</option>':'<option value="">Todos</option>')+clientes.map(c=>`<option value="${c.id}">${c.nome}</option>`).join('');
     s.value=cur;
   });
 }
-function updateCatSelect(){
-  document.getElementById('l-cat').innerHTML=(document.getElementById('l-tipo').value==='entrada'?catE:catS).map(c=>`<option>${c}</option>`).join('');
+function preencherNaturezas(){
+  const sel=document.getElementById('l-natureza');
+  sel.innerHTML=NATUREZAS.map(n=>`<option value="${n}">${n}</option>`).join('');
 }
-document.getElementById('l-tipo').addEventListener('change',updateCatSelect);
-updateCatSelect();
-document.getElementById('l-data').value=new Date().toISOString().split('T')[0];
+function preencherFormasPagamento(){
+  document.getElementById('l-formapag').innerHTML='<option value="">Selecione...</option>'+FORMAS_PAGAMENTO.map(f=>`<option>${f}</option>`).join('');
+}
+function preencherTiposPessoa(){
+  document.getElementById('l-tipopessoa').innerHTML='<option value="">Selecione...</option>'+TIPOS_PESSOA.map(t=>`<option>${t}</option>`).join('');
+}
+function onChangeNatureza(){
+  const nat=document.getElementById('l-natureza').value;
+  const cats=Object.keys(CATEGORIAS[nat]||{});
+  document.getElementById('l-categoria').innerHTML=cats.map(c=>`<option>${c}</option>`).join('');
+  onChangeCategoria();
+}
+function onChangeCategoria(){
+  const nat=document.getElementById('l-natureza').value;
+  const cat=document.getElementById('l-categoria').value;
+  const subs=(CATEGORIAS[nat]&&CATEGORIAS[nat][cat])||[];
+  const wrap=document.getElementById('l-subcategoria-wrap');
+  if(!subs.length){wrap.style.display='none';document.getElementById('l-subcategoria').innerHTML='';}
+  else{wrap.style.display='block';document.getElementById('l-subcategoria').innerHTML=subs.map(s=>`<option>${s}</option>`).join('');}
+  renderAlertaClassificacao();
+}
+function calcValorLiquido(){
+  const b=parseFloat(document.getElementById('l-valorbruto').value)||0;
+  const t=parseFloat(document.getElementById('l-taxas').value)||0;
+  const d=parseFloat(document.getElementById('l-descontos').value)||0;
+  const liq=Math.max(0,b-t-d);
+  document.getElementById('l-valorliquido').value=fmt(liq);
+  return liq;
+}
+function onInputDescricao(){
+  const desc=document.getElementById('l-desc').value;
+  const sug=sugerirClassificacao(desc);
+  if(sug&&!sug.ambigua){
+    document.getElementById('l-natureza').value=sug.natureza;
+    onChangeNatureza();
+    document.getElementById('l-categoria').value=sug.categoria;
+    onChangeCategoria();
+    if(sug.subcategoria)document.getElementById('l-subcategoria').value=sug.subcategoria;
+  }
+  renderAlertaClassificacao(sug);
+}
+function renderAlertaClassificacao(sugestaoAmbigua){
+  const desc=document.getElementById('l-desc').value;
+  const nat=document.getElementById('l-natureza').value;
+  const cat=document.getElementById('l-categoria').value;
+  const sub=document.getElementById('l-subcategoria').value;
+  const el=document.getElementById('l-sugestao-alerta');
+  let html='';
+  const sug=sugerirClassificacao(desc);
+  if(sug&&sug.ambigua)html+=`<div class="alert-box aw"><i class="ti ti-help-circle"></i><span>${sug.mensagem}</span></div>`;
+  else if(sug&&sug.mensagem)html+=`<div class="alert-box as"><i class="ti ti-bulb"></i><span>${sug.mensagem}</span></div>`;
+  verificarAlertaImprovavel(desc,nat,cat,sub).forEach(msg=>{html+=`<div class="alert-box ad"><i class="ti ti-alert-triangle"></i><span>${msg}</span></div>`});
+  el.innerHTML=html;
+}
+document.getElementById('l-datapag').value=new Date().toISOString().split('T')[0];
+document.getElementById('l-datacomp').value=new Date().toISOString().split('T')[0];
+preencherNaturezas();preencherFormasPagamento();preencherTiposPessoa();
+document.getElementById('l-natureza').value='Receita';onChangeNatureza();
 
 function addLancamento(){
   const cid=parseInt(document.getElementById('l-cliente').value);
   if(!cid){alert('Selecione um cliente');return}
-  const valor=parseFloat(document.getElementById('l-valor').value);
-  if(!valor||valor<=0){alert('Valor inválido');return}
-  const data=document.getElementById('l-data').value;
-  if(!data){alert('Informe a data');return}
-  lancamentos.push({id:Date.now(),clienteId:cid,tipo:document.getElementById('l-tipo').value,cat:document.getElementById('l-cat').value,valor,data,desc:document.getElementById('l-desc').value.trim()});
-  document.getElementById('l-valor').value='';document.getElementById('l-desc').value='';
+  const natureza=document.getElementById('l-natureza').value;
+  const categoria=document.getElementById('l-categoria').value;
+  const subcategoria=document.getElementById('l-subcategoria').value||'';
+  const desc=document.getElementById('l-desc').value.trim();
+  const valorBruto=parseFloat(document.getElementById('l-valorbruto').value);
+  if(!valorBruto||valorBruto<=0){alert('Valor bruto inválido');return}
+  const taxas=parseFloat(document.getElementById('l-taxas').value)||0;
+  const descontos=parseFloat(document.getElementById('l-descontos').value)||0;
+  const valorLiquido=Math.max(0,valorBruto-taxas-descontos);
+  const dataCompetencia=document.getElementById('l-datacomp').value;
+  const dataPagamento=document.getElementById('l-datapag').value;
+  if(!dataCompetencia||!dataPagamento){alert('Informe as duas datas (competência e pagamento)');return}
+
+  // regra: "Outros gastos" exige descrição mínima
+  if(categoria==='Outros gastos'&&desc.length<8){
+    alert('Para "Outros gastos", descreva melhor o lançamento (mínimo 8 caracteres) — essa categoria é só para exceções.');
+    return;
+  }
+  // confirmação para valores elevados em "Outros gastos"
+  if(categoria==='Outros gastos'&&valorLiquido>300){
+    if(!confirm(`Valor de ${fmt(valorLiquido)} em "Outros gastos" é considerado alto. Confirma que não se encaixa em nenhuma categoria específica?`))return;
+  }
+  // alerta de % de "Outros gastos" sobre despesas operacionais do cliente
+  if(categoria==='Outros gastos'){
+    const despesasCliente=lancamentos.filter(l=>l.clienteId===cid&&l.natureza==='Despesa operacional');
+    const totalDespesas=despesasCliente.reduce((a,l)=>a+(l.valorLiquido||l.valor||0),0)+valorLiquido;
+    const totalOutros=despesasCliente.filter(l=>l.categoria==='Outros gastos').reduce((a,l)=>a+(l.valorLiquido||l.valor||0),0)+valorLiquido;
+    if(totalDespesas>0&&(totalOutros/totalDespesas*100)>5){
+      if(!confirm(`"Outros gastos" já representa ${(totalOutros/totalDespesas*100).toFixed(1)}% das despesas operacionais desse cliente (acima do limite recomendado de 5%). Deseja continuar mesmo assim?`))return;
+    }
+  }
+  // alertas de classificação improvável — apenas avisa, não bloqueia
+  const alertas=verificarAlertaImprovavel(desc,natureza,categoria,subcategoria);
+  if(alertas.length&&!confirm(alertas.join('\n')+'\n\nDeseja salvar mesmo assim?'))return;
+
+  const sinal=SINAL_NATUREZA[natureza];
+  const tipo=sinal||'saida'; // Transferência/Estorno: por ora tratado como saída até stage 2 tratar direção manual
+  const dreTipo=DRE_NATUREZAS[natureza]||null;
+
+  lancamentos.push({
+    id:Date.now(),clienteId:cid,
+    natureza,categoria,subcategoria,
+    pessoaRelacionada:document.getElementById('l-pessoa').value.trim(),
+    tipoPessoa:document.getElementById('l-tipopessoa').value,
+    dataCompetencia,dataPagamento,
+    formaPagamento:document.getElementById('l-formapag').value,
+    valorBruto,taxas,descontos,valorLiquido,
+    recorrente:document.getElementById('l-recorrente').value==='sim',
+    comprovante:document.getElementById('l-comprovante').value.trim(),
+    desc,
+    // campos legados, mantidos para os relatórios que ainda não foram migrados (fluxo, PE, PDF, Excel)
+    tipo,dreTipo,cat:subcategoria?`${categoria} / ${subcategoria}`:categoria,valor:valorLiquido,data:dataPagamento
+  });
+  ['l-valorbruto','l-taxas','l-descontos','l-desc','l-pessoa','l-comprovante'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('l-valorliquido').value='';
+  document.getElementById('l-sugestao-alerta').innerHTML='';
   renderLancamentos();renderClientes();salvar();
 }
 function removeLancamento(id){lancamentos=lancamentos.filter(l=>l.id!==id);renderLancamentos();renderClientes();salvar();}
@@ -417,8 +679,13 @@ function renderLancamentos(){
   const el=document.getElementById('tabela-lancamentos');
   let d=[...lancamentos].reverse();if(f)d=d.filter(l=>l.clienteId==f);
   if(!d.length){el.innerHTML='<div style="color:var(--textsub);font-size:13px;text-align:center;padding:2rem 0">Nenhum lançamento.</div>';return}
-  el.innerHTML='<table><thead><tr><th>Data</th><th>Cliente</th><th>Tipo</th><th>Categoria</th><th>Descrição</th><th style="text-align:right">Valor</th><th></th></tr></thead><tbody>'+
-    d.map(l=>{const c=clientes.find(x=>x.id===l.clienteId);return`<tr><td style="color:var(--textsub)">${l.data}</td><td style="font-weight:600">${c?c.nome:'?'}</td><td><span class="badge ${l.tipo==='entrada'?'bg':'br'}">${l.tipo==='entrada'?'Entrada':'Saída'}</span></td><td style="color:var(--textsub)">${l.cat}</td><td>${l.desc||'—'}</td><td style="text-align:right;font-weight:600;color:${l.tipo==='entrada'?'#1DB87A':'#E05252'}">${fmt(l.valor)}</td><td><button class="btn-d" onclick="removeLancamento(${l.id})"><i class="ti ti-trash"></i></button></td></tr>`;}).join('')+'</tbody></table>';
+  el.innerHTML='<table><thead><tr><th>Pagamento</th><th>Cliente</th><th>Natureza</th><th>Categoria</th><th>Pessoa</th><th>Descrição</th><th style="text-align:right">Valor líquido</th><th></th></tr></thead><tbody>'+
+    d.map(l=>{
+      const c=clientes.find(x=>x.id===l.clienteId);
+      const natureza=l.natureza||(l.tipo==='entrada'?'Receita':'Despesa operacional');
+      const badgeClasse=l.tipo==='entrada'?'bg':'br';
+      return`<tr><td style="color:var(--textsub)">${l.dataPagamento||l.data}</td><td style="font-weight:600">${c?c.nome:'?'}</td><td><span class="badge ${badgeClasse}">${natureza}</span></td><td style="color:var(--textsub)">${l.cat||''}</td><td style="color:var(--textsub)">${l.pessoaRelacionada||'—'}</td><td>${l.desc||'—'}</td><td style="text-align:right;font-weight:600;color:${l.tipo==='entrada'?'#1DB87A':'#E05252'}">${fmt(l.valorLiquido!=null?l.valorLiquido:l.valor)}</td><td><button class="btn-d" onclick="removeLancamento(${l.id})"><i class="ti ti-trash"></i></button></td></tr>`;
+    }).join('')+'</tbody></table>';
 }
 function filtrar(cid,mes,ano){
   return lancamentos.filter(l=>{
@@ -432,27 +699,229 @@ function filtrar(cid,mes,ano){
 function renderDRE(){
   const cid=document.getElementById('dre-c').value,mes=document.getElementById('dre-m').value,ano=document.getElementById('dre-a').value;
   const data=filtrar(cid,mes,ano);
-  const rec=data.filter(l=>l.tipo==='entrada').reduce((a,l)=>a+l.valor,0);
-  const des=data.filter(l=>l.tipo==='saida').reduce((a,l)=>a+l.valor,0);
+  // DRE operacional: considera SOMENTE Receita e Despesa operacional (dreTipo) — sócios, investimentos, dívidas ficam de fora
+  const rec=data.filter(l=>l.dreTipo==='entrada').reduce((a,l)=>a+(l.valorLiquido!=null?l.valorLiquido:l.valor),0);
+  const des=data.filter(l=>l.dreTipo==='saida').reduce((a,l)=>a+(l.valorLiquido!=null?l.valorLiquido:l.valor),0);
   const luc=rec-des,marg=rec>0?(luc/rec*100):0;
   document.getElementById('dre-metricas').innerHTML=`
-    <div class="mc"><div class="mc-label">Receita bruta</div><div class="mc-value green">${fmt(rec)}</div></div>
-    <div class="mc"><div class="mc-label">Despesas totais</div><div class="mc-value red">${fmt(des)}</div></div>
-    <div class="mc"><div class="mc-label">Lucro líquido</div><div class="mc-value ${luc>=0?'green':'red'}">${fmt(luc)}</div></div>
-    <div class="mc"><div class="mc-label">Margem</div><div class="mc-value ${marg>=20?'green':marg>=0?'amber':'red'}">${marg.toFixed(1)}%</div></div>`;
+    <div class="mc"><div class="mc-label">Receita operacional</div><div class="mc-value green">${fmt(rec)}</div></div>
+    <div class="mc"><div class="mc-label">Despesas operacionais</div><div class="mc-value red">${fmt(des)}</div></div>
+    <div class="mc"><div class="mc-label">Lucro operacional</div><div class="mc-value ${luc>=0?'green':'red'}">${fmt(luc)}</div></div>
+    <div class="mc"><div class="mc-label">Margem operacional</div><div class="mc-value ${marg>=20?'green':marg>=0?'amber':'red'}">${marg.toFixed(1)}%</div></div>`;
   const dc={},rc={};
-  data.filter(l=>l.tipo==='saida').forEach(l=>{dc[l.cat]=(dc[l.cat]||0)+l.valor});
-  data.filter(l=>l.tipo==='entrada').forEach(l=>{rc[l.cat]=(rc[l.cat]||0)+l.valor});
+  data.filter(l=>l.dreTipo==='saida').forEach(l=>{dc[l.cat]=(dc[l.cat]||0)+(l.valorLiquido!=null?l.valorLiquido:l.valor)});
+  data.filter(l=>l.dreTipo==='entrada').forEach(l=>{rc[l.cat]=(rc[l.cat]||0)+(l.valorLiquido!=null?l.valorLiquido:l.valor)});
+  const foraDRE=data.filter(l=>l.dreTipo==null);
   let html='<div>';
+  html+='<div style="font-size:11px;color:var(--textsub);margin-bottom:10px">Esta DRE é operacional: retiradas/aportes de sócios, investimentos e pagamentos de dívida não entram aqui — veja as abas específicas.</div>';
   if(Object.keys(rc).length){html+='<div class="dre-row sub"><span>Receitas</span></div>';Object.entries(rc).sort((a,b)=>b[1]-a[1]).forEach(([c,v])=>{html+=`<div class="dre-row"><span style="color:var(--textsub)">${c}</span><span style="color:#1DB87A">${fmt(v)}</span></div>`});}
-  if(Object.keys(dc).length){html+='<div class="dre-row sub" style="margin-top:10px"><span>Despesas</span></div>';Object.entries(dc).sort((a,b)=>b[1]-a[1]).forEach(([c,v])=>{html+=`<div class="dre-row"><span style="color:var(--textsub)">${c}</span><span style="color:#E05252">(${fmt(v)})</span></div>`});}
-  html+=`<div class="dre-row total"><span>Resultado</span><span style="color:${luc>=0?'#1DB87A':'#E05252'}">${fmt(luc)}</span></div></div>`;
+  if(Object.keys(dc).length){html+='<div class="dre-row sub" style="margin-top:10px"><span>Despesas operacionais</span></div>';Object.entries(dc).sort((a,b)=>b[1]-a[1]).forEach(([c,v])=>{html+=`<div class="dre-row"><span style="color:var(--textsub)">${c}</span><span style="color:#E05252">(${fmt(v)})</span></div>`});}
+  html+=`<div class="dre-row total"><span>Resultado operacional</span><span style="color:${luc>=0?'#1DB87A':'#E05252'}">${fmt(luc)}</span></div>`;
+  if(foraDRE.length)html+=`<div style="font-size:11px;color:var(--textsub);margin-top:10px">${foraDRE.length} lançamento(s) do período são de sócios/investimento/dívida e não entraram nesse cálculo.</div>`;
+  html+='</div>';
   document.getElementById('dre-corpo').innerHTML=html;
   if(chartDRE)chartDRE.destroy();
   const cats=Object.keys(dc),vals=Object.values(dc);
   const cv=document.getElementById('chartDRE');
-  if(!cats.length){cv.parentNode.innerHTML='<div style="text-align:center;padding:2rem;color:var(--textsub)">Sem despesas no período.</div>';return}
+  if(!cats.length){cv.parentNode.innerHTML='<div style="text-align:center;padding:2rem;color:var(--textsub)">Sem despesas operacionais no período.</div>';return}
   chartDRE=new Chart(cv,{type:'bar',data:{labels:cats,datasets:[{data:vals,backgroundColor:COLORS.slice(0,cats.length),borderRadius:5}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{ticks:{color:'#8A9BBE',callback:v=>'R$'+v.toLocaleString('pt-BR')},grid:{color:'rgba(255,255,255,0.05)'}},x:{ticks:{color:'#8A9BBE',autoSkip:false,maxRotation:30},grid:{display:false}}}}});
+}
+
+function valorDe(l){return l.valorLiquido!=null?l.valorLiquido:l.valor}
+
+// ===== RESUMO EXECUTIVO =====
+function renderResumo(){
+  const cid=document.getElementById('resumo-c').value,mes=document.getElementById('resumo-m').value,ano=document.getElementById('resumo-a').value;
+  const data=filtrar(cid,mes,ano);
+  const receita=data.filter(l=>l.dreTipo==='entrada').reduce((a,l)=>a+valorDe(l),0);
+  const despesasOp=data.filter(l=>l.dreTipo==='saida');
+  const custosVariaveis=despesasOp.filter(l=>CATEGORIAS_VARIAVEIS.includes(l.categoria)).reduce((a,l)=>a+valorDe(l),0);
+  const despesasFixas=despesasOp.filter(l=>CATEGORIAS_FIXAS.includes(l.categoria)).reduce((a,l)=>a+valorDe(l),0);
+  const outrasDespesas=despesasOp.filter(l=>!CATEGORIAS_VARIAVEIS.includes(l.categoria)&&!CATEGORIAS_FIXAS.includes(l.categoria)).reduce((a,l)=>a+valorDe(l),0);
+  const margemContribuicao=receita>0?((receita-custosVariaveis)/receita*100):0;
+  const totalDespesasOp=custosVariaveis+despesasFixas+outrasDespesas;
+  const lucroOperacional=receita-totalDespesasOp;
+  const retiradasSocios=data.filter(l=>l.natureza==='Retirada de sócio').reduce((a,l)=>a+valorDe(l),0);
+  const aportesSocios=data.filter(l=>l.natureza==='Aporte de sócio').reduce((a,l)=>a+valorDe(l),0);
+  const investimentos=data.filter(l=>l.natureza==='Investimento').reduce((a,l)=>a+valorDe(l),0);
+  const dividas=data.filter(l=>l.natureza==='Pagamento de dívida').reduce((a,l)=>a+valorDe(l),0);
+  // resultado líquido de caixa: todo o dinheiro que entrou menos todo que saiu, de todas as naturezas
+  const entradasCaixa=data.filter(l=>l.tipo==='entrada').reduce((a,l)=>a+valorDe(l),0);
+  const saidasCaixa=data.filter(l=>l.tipo==='saida').reduce((a,l)=>a+valorDe(l),0);
+  const resultadoLiquidoCaixa=entradasCaixa-saidasCaixa;
+  const card=(l,v,cor)=>`<div class="mc"><div class="mc-label">${l}</div><div class="mc-value" style="color:${cor}">${fmt(v)}</div></div>`;
+  document.getElementById('resumo-corpo').innerHTML=`
+  <div class="g4">
+    ${card('Receita',receita,'#1DB87A')}
+    ${card('Custos variáveis',custosVariaveis,'#E05252')}
+    ${card('Despesas fixas',despesasFixas,'#E05252')}
+    <div class="mc"><div class="mc-label">Margem de contribuição</div><div class="mc-value" style="color:${margemContribuicao>=40?'#1DB87A':margemContribuicao>=20?'#D4A017':'#E05252'}">${margemContribuicao.toFixed(1)}%</div></div>
+  </div>
+  <div class="g4">
+    <div class="mc"><div class="mc-label">Lucro operacional</div><div class="mc-value" style="color:${lucroOperacional>=0?'#1DB87A':'#E05252'}">${fmt(lucroOperacional)}</div></div>
+    ${card('Retiradas dos sócios',retiradasSocios,'#D4A017')}
+    ${card('Investimentos',investimentos,'#2B7FD4')}
+    <div class="mc"><div class="mc-label">Resultado líquido de caixa</div><div class="mc-value" style="color:${resultadoLiquidoCaixa>=0?'#1DB87A':'#E05252'}">${fmt(resultadoLiquidoCaixa)}</div></div>
+  </div>
+  <div class="card" style="margin-top:0">
+    <div class="st">Outros movimentos do período</div>
+    <div class="dre-row"><span style="color:var(--textsub)">Aportes de sócios</span><span style="color:#1DB87A">${fmt(aportesSocios)}</span></div>
+    <div class="dre-row"><span style="color:var(--textsub)">Pagamentos de dívida</span><span style="color:#E05252">${fmt(dividas)}</span></div>
+    <div class="dre-row"><span style="color:var(--textsub)">Outras despesas operacionais (fora fixo/variável)</span><span style="color:#E05252">${fmt(outrasDespesas)}</span></div>
+  </div>`;
+}
+
+// ===== SÓCIOS =====
+function renderSocios(){
+  const cid=document.getElementById('socios-c').value,ano=document.getElementById('socios-a').value;
+  const data=lancamentos.filter(l=>{if(cid&&l.clienteId!=cid)return false;if(ano&&!(l.dataPagamento||l.data||'').startsWith(ano))return false;return l.natureza==='Retirada de sócio'||l.natureza==='Aporte de sócio'});
+  const retiradas=data.filter(l=>l.natureza==='Retirada de sócio'&&l.subcategoria!=='Distribuição de lucros').reduce((a,l)=>a+valorDe(l),0);
+  const distribuicoes=data.filter(l=>l.subcategoria==='Distribuição de lucros').reduce((a,l)=>a+valorDe(l),0);
+  const aportes=data.filter(l=>l.natureza==='Aporte de sócio').reduce((a,l)=>a+valorDe(l),0);
+  document.getElementById('socios-metricas').innerHTML=`
+    <div class="mc"><div class="mc-label">Retiradas</div><div class="mc-value red">${fmt(retiradas)}</div></div>
+    <div class="mc"><div class="mc-label">Distribuição de lucros</div><div class="mc-value amber">${fmt(distribuicoes)}</div></div>
+    <div class="mc"><div class="mc-label">Aportes</div><div class="mc-value green">${fmt(aportes)}</div></div>`;
+  const el=document.getElementById('socios-tabela');
+  if(!data.length){el.innerHTML='<div style="color:var(--textsub);font-size:13px;text-align:center;padding:2rem 0">Nenhum lançamento de sócios no período.</div>';return}
+  el.innerHTML='<table><thead><tr><th>Pagamento</th><th>Cliente</th><th>Tipo</th><th>Sócio</th><th>Descrição</th><th style="text-align:right">Valor</th></tr></thead><tbody>'+
+    [...data].reverse().map(l=>{const c=clientes.find(x=>x.id===l.clienteId);return`<tr><td style="color:var(--textsub)">${l.dataPagamento||l.data}</td><td>${c?c.nome:'?'}</td><td><span class="badge ${l.natureza==='Aporte de sócio'?'bg':'ba'}">${l.subcategoria||l.natureza}</span></td><td>${l.pessoaRelacionada||'—'}</td><td>${l.desc||'—'}</td><td style="text-align:right;font-weight:600">${fmt(valorDe(l))}</td></tr>`}).join('')+'</tbody></table>';
+}
+
+// ===== INVESTIMENTOS =====
+function renderInvestimentos(){
+  const cid=document.getElementById('invest-c').value,ano=document.getElementById('invest-a').value;
+  const data=lancamentos.filter(l=>{if(cid&&l.clienteId!=cid)return false;if(ano&&!(l.dataPagamento||l.data||'').startsWith(ano))return false;return l.natureza==='Investimento'});
+  const total=data.reduce((a,l)=>a+valorDe(l),0);
+  const porCategoria={};data.forEach(l=>{porCategoria[l.categoria]=(porCategoria[l.categoria]||0)+valorDe(l)});
+  const maior=Object.entries(porCategoria).sort((a,b)=>b[1]-a[1])[0];
+  document.getElementById('invest-metricas').innerHTML=`
+    <div class="mc"><div class="mc-label">Total investido no período</div><div class="mc-value blue">${fmt(total)}</div></div>
+    <div class="mc"><div class="mc-label">Maior categoria</div><div class="mc-value" style="font-size:14px">${maior?maior[0]:'—'}</div></div>
+    <div class="mc"><div class="mc-label">Nº de lançamentos</div><div class="mc-value">${data.length}</div></div>`;
+  const el=document.getElementById('invest-tabela');
+  if(!data.length){el.innerHTML='<div style="color:var(--textsub);font-size:13px;text-align:center;padding:2rem 0">Nenhum investimento no período.</div>';return}
+  el.innerHTML='<table><thead><tr><th>Pagamento</th><th>Cliente</th><th>Categoria</th><th>Descrição</th><th style="text-align:right">Valor</th></tr></thead><tbody>'+
+    [...data].reverse().map(l=>{const c=clientes.find(x=>x.id===l.clienteId);return`<tr><td style="color:var(--textsub)">${l.dataPagamento||l.data}</td><td>${c?c.nome:'?'}</td><td><span class="badge bb">${l.categoria}</span></td><td>${l.desc||'—'}</td><td style="text-align:right;font-weight:600">${fmt(valorDe(l))}</td></tr>`}).join('')+'</tbody></table>';
+}
+
+// ===== DÍVIDAS =====
+function renderDividas(){
+  const cid=document.getElementById('div-c').value,ano=document.getElementById('div-a').value;
+  const data=lancamentos.filter(l=>{if(cid&&l.clienteId!=cid)return false;if(ano&&!(l.dataPagamento||l.data||'').startsWith(ano))return false;return l.natureza==='Pagamento de dívida'});
+  const total=data.reduce((a,l)=>a+valorDe(l),0);
+  const porSub={};data.forEach(l=>{const k=l.subcategoria||'Outros';porSub[k]=(porSub[k]||0)+valorDe(l)});
+  document.getElementById('div-metricas').innerHTML=`
+    <div class="mc"><div class="mc-label">Total pago no período</div><div class="mc-value red">${fmt(total)}</div></div>
+    <div class="mc"><div class="mc-label">Financiamentos</div><div class="mc-value">${fmt(porSub['Financiamentos']||0)}</div></div>
+    <div class="mc"><div class="mc-label">Consórcio + Parcelamentos</div><div class="mc-value">${fmt((porSub['Consórcio']||0)+(porSub['Parcelamentos']||0))}</div></div>`;
+  const el=document.getElementById('div-tabela');
+  if(!data.length){el.innerHTML='<div style="color:var(--textsub);font-size:13px;text-align:center;padding:2rem 0">Nenhum pagamento de dívida no período.</div>';return}
+  el.innerHTML='<table><thead><tr><th>Pagamento</th><th>Cliente</th><th>Subcategoria</th><th>Descrição</th><th style="text-align:right">Valor</th></tr></thead><tbody>'+
+    [...data].reverse().map(l=>{const c=clientes.find(x=>x.id===l.clienteId);return`<tr><td style="color:var(--textsub)">${l.dataPagamento||l.data}</td><td>${c?c.nome:'?'}</td><td><span class="badge br">${l.subcategoria||'—'}</span></td><td>${l.desc||'—'}</td><td style="text-align:right;font-weight:600">${fmt(valorDe(l))}</td></tr>`}).join('')+'</tbody></table>';
+}
+
+// ===== QUALIDADE DOS DADOS =====
+function calcularQualidadeDados(cid){
+  const data=cid?lancamentos.filter(l=>l.clienteId==cid):lancamentos;
+  const problemas=[];
+  const idsComProblema=new Set();
+
+  // 1. uso excessivo de "Outros gastos"
+  const despesasOp=data.filter(l=>l.dreTipo==='saida');
+  const totalDespesas=despesasOp.reduce((a,l)=>a+valorDe(l),0);
+  const totalOutros=despesasOp.filter(l=>l.categoria==='Outros gastos').reduce((a,l)=>a+valorDe(l),0);
+  const pctOutros=totalDespesas>0?(totalOutros/totalDespesas*100):0;
+  if(pctOutros>5){
+    const qtd=despesasOp.filter(l=>l.categoria==='Outros gastos').length;
+    despesasOp.filter(l=>l.categoria==='Outros gastos').forEach(l=>idsComProblema.add(l.id));
+    problemas.push({tipo:'Uso excessivo de "Outros gastos"',detalhe:`${pctOutros.toFixed(1)}% das despesas operacionais (${qtd} lançamento(s)) — acima do limite recomendado de 5%.`,nivel:'alerta'});
+  }
+  // 2. lançamentos sem descrição
+  const semDesc=data.filter(l=>!l.desc||l.desc.trim().length<3);
+  if(semDesc.length){semDesc.forEach(l=>idsComProblema.add(l.id));problemas.push({tipo:'Lançamentos sem descrição adequada',detalhe:`${semDesc.length} lançamento(s) com descrição vazia ou muito curta.`,nivel:'alerta'});}
+  // 3. possíveis duplicidades (mesmo cliente, valor e data de pagamento)
+  const chaves={};
+  data.forEach(l=>{const k=`${l.clienteId}|${valorDe(l)}|${l.dataPagamento||l.data}`;if(!chaves[k])chaves[k]=[];chaves[k].push(l)});
+  const duplicados=Object.values(chaves).filter(g=>g.length>1);
+  if(duplicados.length){duplicados.forEach(g=>g.forEach(l=>idsComProblema.add(l.id)));problemas.push({tipo:'Possíveis duplicidades',detalhe:`${duplicados.length} grupo(s) de lançamentos com mesmo valor, cliente e data de pagamento.`,nivel:'critico'});}
+  // 4. categorias improváveis
+  const improvaveis=data.filter(l=>verificarAlertaImprovavel(l.desc,l.natureza,l.categoria,l.subcategoria).length>0);
+  if(improvaveis.length){improvaveis.forEach(l=>idsComProblema.add(l.id));problemas.push({tipo:'Categorias improváveis',detalhe:`${improvaveis.length} lançamento(s) com descrição que não combina com a categoria escolhida.`,nivel:'alerta'});}
+  // 5. retiradas/aportes sem identificação da pessoa
+  const semPessoa=data.filter(l=>(l.natureza==='Retirada de sócio'||l.natureza==='Aporte de sócio')&&!l.pessoaRelacionada);
+  if(semPessoa.length){semPessoa.forEach(l=>idsComProblema.add(l.id));problemas.push({tipo:'Retiradas/aportes sem sócio identificado',detalhe:`${semPessoa.length} lançamento(s) de sócios sem o campo "pessoa relacionada" preenchido.`,nivel:'critico'});}
+  // 6. meses ainda não fechados (mês atual e futuros)
+  const hoje=new Date();const mesAtual=`${hoje.getFullYear()}-${String(hoje.getMonth()+1).padStart(2,'0')}`;
+  const mesesComDados=[...new Set(data.map(l=>(l.dataPagamento||l.data||'').substring(0,7)))].filter(Boolean).sort();
+  const mesesAbertos=mesesComDados.filter(m=>m>=mesAtual);
+  if(mesesAbertos.length)problemas.push({tipo:'Meses ainda não fechados',detalhe:`${mesesAbertos.join(', ')} — ainda em andamento, números podem mudar.`,nivel:'info'});
+
+  const totalLancamentos=data.length;
+  const semProblema=totalLancamentos-idsComProblema.size;
+  const score=totalLancamentos>0?(semProblema/totalLancamentos*100):100;
+  return{score,problemas,totalLancamentos,comProblema:idsComProblema.size};
+}
+
+function calcularStatus(cid){
+  const anoAtual=String(new Date().getFullYear());
+  const dataAno=filtrar(cid,'',anoAtual);
+  const receita=dataAno.filter(l=>l.dreTipo==='entrada').reduce((a,l)=>a+valorDe(l),0);
+  const despesas=dataAno.filter(l=>l.dreTipo==='saida').reduce((a,l)=>a+valorDe(l),0);
+  const lucroOp=receita-despesas;
+  const margem=receita>0?(lucroOp/receita*100):0;
+
+  // saúde financeira: baseada na margem operacional do ano corrente
+  let saudeFinanceira=margem>=20?{nivel:'ok',texto:'Saudável'}:margem>=0?{nivel:'atencao',texto:'Atenção'}:{nivel:'critico',texto:'Crítico'};
+
+  // saúde comercial: tendência de receita mês a mês (últimos 2 meses com dados)
+  const mesesReceita={};dataAno.filter(l=>l.dreTipo==='entrada').forEach(l=>{const m=(l.dataPagamento||l.data||'').substring(0,7);mesesReceita[m]=(mesesReceita[m]||0)+valorDe(l)});
+  const mesesOrdenados=Object.keys(mesesReceita).sort();
+  let saudeComercial={nivel:'atencao',texto:'Dados insuficientes'};
+  if(mesesOrdenados.length>=2){
+    const ult=mesesReceita[mesesOrdenados[mesesOrdenados.length-1]],penult=mesesReceita[mesesOrdenados[mesesOrdenados.length-2]];
+    const variacao=penult>0?((ult-penult)/penult*100):0;
+    saudeComercial=variacao>=0?{nivel:'ok',texto:`Receita em alta (${variacao.toFixed(0)}%)`}:variacao>=-10?{nivel:'atencao',texto:`Leve queda (${variacao.toFixed(0)}%)`}:{nivel:'critico',texto:`Queda acentuada (${variacao.toFixed(0)}%)`};
+  }
+
+  // controle financeiro: baseado no score de qualidade dos dados
+  const qual=calcularQualidadeDados(cid);
+  const controleFinanceiro=qual.score>=90?{nivel:'ok',texto:`Bom (${qual.score.toFixed(0)}%)`}:qual.score>=75?{nivel:'atencao',texto:`Regular (${qual.score.toFixed(0)}%)`}:{nivel:'critico',texto:`Baixo (${qual.score.toFixed(0)}%)`};
+
+  // risco de caixa: resultado líquido de caixa do ano + retiradas vs lucro operacional
+  const entradasCaixa=dataAno.filter(l=>l.tipo==='entrada').reduce((a,l)=>a+valorDe(l),0);
+  const saidasCaixa=dataAno.filter(l=>l.tipo==='saida').reduce((a,l)=>a+valorDe(l),0);
+  const resultadoCaixa=entradasCaixa-saidasCaixa;
+  const retiradas=dataAno.filter(l=>l.natureza==='Retirada de sócio').reduce((a,l)=>a+valorDe(l),0);
+  let riscoCaixa;
+  if(resultadoCaixa<0)riscoCaixa={nivel:'critico',texto:'Caixa negativo no período'};
+  else if(lucroOp>0&&retiradas>lucroOp)riscoCaixa={nivel:'atencao',texto:'Retiradas acima do lucro operacional'};
+  else riscoCaixa={nivel:'ok',texto:'Sob controle'};
+
+  return{saudeFinanceira,saudeComercial,controleFinanceiro,riscoCaixa};
+}
+
+function renderQualidade(){
+  const cid=document.getElementById('qual-c').value;
+  const st=calcularStatus(cid);
+  const corNivel={ok:'#1DB87A',atencao:'#D4A017',critico:'#E05252'};
+  const badgeNivel={ok:'bg',atencao:'ba',critico:'br'};
+  const statusCard=(titulo,s)=>`<div class="mc"><div class="mc-label">${titulo}</div><div class="mc-value" style="color:${corNivel[s.nivel]};font-size:15px">${s.texto}</div></div>`;
+  document.getElementById('qual-status').innerHTML=
+    statusCard('Saúde financeira',st.saudeFinanceira)+
+    statusCard('Saúde comercial',st.saudeComercial)+
+    statusCard('Controle financeiro',st.controleFinanceiro)+
+    statusCard('Risco de caixa',st.riscoCaixa);
+
+  const qual=calcularQualidadeDados(cid);
+  document.getElementById('qual-score').innerHTML=`
+    <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px"><span>Lançamentos sem problemas identificados</span><span style="font-weight:700;color:${qual.score>=90?'#1DB87A':qual.score>=75?'#D4A017':'#E05252'}">${qual.score.toFixed(0)}% (${qual.totalLancamentos-qual.comProblema}/${qual.totalLancamentos})</span></div>
+    <div class="pb"><div class="pf" style="width:${qual.score}%;background:${qual.score>=90?'#1DB87A':qual.score>=75?'#D4A017':'#E05252'}"></div></div>`;
+  const nivelClasse={info:'as',alerta:'aw',critico:'ad'};
+  const nivelIcone={info:'info-circle',alerta:'alert-triangle',critico:'alert-circle'};
+  document.getElementById('qual-problemas').innerHTML=qual.problemas.length?
+    qual.problemas.map(p=>`<div class="alert-box ${nivelClasse[p.nivel]}"><i class="ti ti-${nivelIcone[p.nivel]}"></i><span><strong>${p.tipo}:</strong> ${p.detalhe}</span></div>`).join(''):
+    '<div class="alert-box as"><i class="ti ti-circle-check"></i><span>Nenhum problema de qualidade identificado nos dados.</span></div>';
 }
 function getFluxoData(cid,ano){
   const ent=Array(12).fill(0),sai=Array(12).fill(0);
@@ -554,14 +1023,14 @@ function calcPE(){
 function renderGargalos(){
   const cid=document.getElementById('garg-c').value;
   const data=cid?lancamentos.filter(l=>l.clienteId==cid):lancamentos;
-  const rec=data.filter(l=>l.tipo==='entrada').reduce((a,l)=>a+l.valor,0);
-  const des=data.filter(l=>l.tipo==='saida').reduce((a,l)=>a+l.valor,0);
+  const rec=data.filter(l=>l.dreTipo==='entrada').reduce((a,l)=>a+(l.valorLiquido!=null?l.valorLiquido:l.valor),0);
+  const des=data.filter(l=>l.dreTipo==='saida').reduce((a,l)=>a+(l.valorLiquido!=null?l.valorLiquido:l.valor),0);
   const luc=rec-des,marg=rec>0?luc/rec*100:0;
   const alertas=[];
-  if(marg<0)alertas.push({t:'d',m:'Resultado negativo. Revisão urgente necessária.'});
-  else if(marg<15)alertas.push({t:'w',m:`Margem baixa (${marg.toFixed(1)}%). Ideal acima de 20%.`});
-  else alertas.push({t:'s',m:`Margem saudável (${marg.toFixed(1)}%). Continue monitorando.`});
-  const dc={};data.filter(l=>l.tipo==='saida').forEach(l=>{dc[l.cat]=(dc[l.cat]||0)+l.valor});
+  if(marg<0)alertas.push({t:'d',m:'Resultado operacional negativo. Revisão urgente necessária.'});
+  else if(marg<15)alertas.push({t:'w',m:`Margem operacional baixa (${marg.toFixed(1)}%). Ideal acima de 20%.`});
+  else alertas.push({t:'s',m:`Margem operacional saudável (${marg.toFixed(1)}%). Continue monitorando.`});
+  const dc={};data.filter(l=>l.dreTipo==='saida').forEach(l=>{dc[l.cat]=(dc[l.cat]||0)+(l.valorLiquido!=null?l.valorLiquido:l.valor)});
   const sorted=Object.entries(dc).sort((a,b)=>b[1]-a[1]);
   if(sorted.length&&des>0&&sorted[0][1]/des>0.4)alertas.push({t:'w',m:`"${sorted[0][0]}" representa ${(sorted[0][1]/des*100).toFixed(0)}% das despesas.`});
   document.getElementById('alertas-gargalo').innerHTML=alertas.map(a=>`<div class="alert-box a${a.t[0]}"><i class="ti ti-${a.t==='d'?'alert-circle':a.t==='w'?'alert-triangle':'circle-check'}"></i>${a.m}</div>`).join('');
@@ -677,12 +1146,39 @@ function exportarExcel(){
   XLSX.writeFile(wb,'aura_gestao.xlsx');
 }
 
+// migra lançamentos antigos (sem "natureza") para o novo modelo, sem perder nenhum dado
+function migrarLancamentosAntigos(){
+  let alterou=false;
+  lancamentos.forEach(l=>{
+    if(l.natureza)return; // já migrado
+    alterou=true;
+    const natureza=l.tipo==='entrada'?'Receita':'Despesa operacional';
+    l.natureza=natureza;
+    l.categoria=l.cat||(natureza==='Receita'?'Outros recebimentos':'Outros gastos');
+    l.subcategoria='';
+    l.pessoaRelacionada='';
+    l.tipoPessoa='';
+    l.dataCompetencia=l.data;
+    l.dataPagamento=l.data;
+    l.formaPagamento='';
+    l.valorBruto=l.valor;
+    l.taxas=0;
+    l.descontos=0;
+    l.valorLiquido=l.valor;
+    l.recorrente=false;
+    l.comprovante='';
+    l.dreTipo=l.tipo; // dados antigos: tudo era considerado operacional
+  });
+  return alterou;
+}
 // Inicialização
 (async function init(){
   await carregar();
+  const migrou=migrarLancamentosAntigos();
   renderClientes();
   updateSelects();
   renderLancamentos();
+  if(migrou)salvar();
 })();
 </script>
 </body>
